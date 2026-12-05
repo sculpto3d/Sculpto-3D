@@ -979,7 +979,7 @@
 
       <div class="confirmed-box" id="confirmedDraftBox">
         <div class="confirmed-header">
-          <span>✅ Bozza confermata e salvata in memoria</span>
+          <span>✅ Bozza confermata in questa sessione</span>
           <span id="confirmedDraftStyle"></span>
         </div>
         <div class="confirmed-body">
@@ -991,7 +991,7 @@
       </div>
 
       <div class="chat-box" id="chatBox">
-        <div class="msg bot">Ciao! Carica qui sopra una foto di riferimento, scegli lo stile (Funko Pop, Caricatura semirealistica o Funko Pet) e scrivi come vuoi personalizzare la statuetta. Hai a disposizione fino a 3 bozze.</div>
+        <div class="msg bot">Ciao! Carica qui sopra una foto di riferimento, scegli lo stile (Funko Pop, Caricatura semirealistica o Funko Pet) e scrivi come vuoi personalizzare la statuetta. Hai a disposizione fino a 3 bozze (si resettano se aggiorni la pagina).</div>
       </div>
 
       <div class="controls">
@@ -1111,7 +1111,7 @@
 
 <script>
   const MAX_DRAFTS = 3;
-  const STORAGE_KEY = "sculpto3d_draft_state_v1";
+  const LEGACY_STORAGE_KEY = "sculpto3d_draft_state_v1";
   const PHONE_NUMBER = "393926504059";
 
   const state = {
@@ -1129,32 +1129,10 @@
   let selectedDraftStyle = "funko_pop";
   let chatHistory = [];
 
-  function saveMemoryState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        draftsUsed,
-        confirmedDraft,
-        selectedDraftStyle
-      }));
-    } catch (_) {}
-  }
-
-  function loadMemoryState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (typeof parsed.draftsUsed === "number") {
-        draftsUsed = Math.min(MAX_DRAFTS, Math.max(0, parsed.draftsUsed));
-      }
-      if (parsed.confirmedDraft && (parsed.confirmedDraft.publicUrl || parsed.confirmedDraft.url)) {
-        confirmedDraft = parsed.confirmedDraft;
-      }
-      if (parsed.selectedDraftStyle) {
-        selectedDraftStyle = parsed.selectedDraftStyle;
-      }
-    } catch (_) {}
-  }
+  // Pulisce eventuali vecchi salvataggi in localStorage così l'aggiornamento pagina resetta sempre il limite
+  try {
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+  } catch (_) {}
 
   function updateQuotaUI() {
     const badge = document.getElementById("quotaBadge");
@@ -1163,14 +1141,17 @@
 
     badge.textContent = `${draftsUsed} / ${MAX_DRAFTS} usate`;
 
-    if (confirmedDraft) {
-      text.textContent = `Bozza #${confirmedDraft.draftNumber} confermata in memoria (${remaining} tentativi residui).`;
-    } else if (remaining === 0) {
-      text.textContent = "Hai raggiunto il limite di 3 bozze. Conferma una bozza o procedi all'invio.";
+    if (remaining === 0) {
+      text.textContent = "Hai raggiunto il limite di 3 bozze. Aggiorna la pagina per resettare o invia l'ordine.";
       visualDraftToggle.checked = false;
       visualDraftToggle.disabled = true;
     } else {
-      text.textContent = `Hai ancora ${remaining} ${remaining === 1 ? "bozza disponibile" : "bozze disponibili"} su ${MAX_DRAFTS}.`;
+      visualDraftToggle.disabled = false;
+      if (confirmedDraft) {
+        text.textContent = `Bozza #${confirmedDraft.draftNumber} confermata (${remaining} ${remaining === 1 ? "bozza residua" : "bozze residue"}).`;
+      } else {
+        text.textContent = `Hai ancora ${remaining} ${remaining === 1 ? "bozza disponibile" : "bozze disponibili"} su ${MAX_DRAFTS}.`;
+      }
     }
   }
 
@@ -1307,7 +1288,6 @@
             confirmedDraft.style
           );
           confirmedDraft.publicUrl = publicUrl;
-          saveMemoryState();
           renderConfirmedDraftUI();
         } catch (_) {
           publicUrl = null;
@@ -1356,7 +1336,6 @@
       document.querySelectorAll("#draftStylePicker .style-chip").forEach((c) => c.classList.remove("active"));
       chip.classList.add("active");
       selectedDraftStyle = chip.dataset.style;
-      saveMemoryState();
     });
   });
 
@@ -1473,14 +1452,13 @@
           style,
           draftNumber
         };
-        saveMemoryState();
         renderConfirmedDraftUI();
         updateQuotaUI();
 
         statusMsg.style.color = "var(--green)";
         statusMsg.textContent = publicUrl
           ? "Confermata e caricata! Il link alla foto sarà incluso nell'invio su WhatsApp."
-          : "Confermata e salvata in memoria! Ora puoi completare le opzioni in basso e inviare tutto al numero.";
+          : "Confermata per questa sessione! Ora puoi completare le opzioni in basso e inviare tutto al numero.";
       });
 
       dislikeBtn.addEventListener("click", () => {
@@ -1495,7 +1473,7 @@
         } else {
           statusMsg.style.color = "#fca5a5";
           statusMsg.textContent =
-            "Hai esaurito le 3 bozze disponibili. Puoi comunque confermare una bozza o inviare le tue specifiche e note al numero.";
+            "Hai esaurito le 3 bozze di questa sessione. Aggiorna la pagina per resettare il limite oppure invia le specifiche al numero.";
         }
       });
 
@@ -1524,7 +1502,7 @@
     const wantsImage = visualDraftToggle.checked;
     if (wantsImage && draftsUsed >= MAX_DRAFTS) {
       appendMessage(
-        `Hai già creato il massimo di ${MAX_DRAFTS} bozze per questa sessione. Puoi confermare una bozza o procedere all'invio delle specifiche al numero.`,
+        `Hai già creato il massimo di ${MAX_DRAFTS} bozze per questa sessione. Aggiorna la pagina per resettare il contatore.`,
         "bot"
       );
       visualDraftToggle.checked = false;
@@ -1565,7 +1543,6 @@
             draftNumber: draftsUsed,
             style: data.style || selectedDraftStyle
           };
-          saveMemoryState();
           updateQuotaUI();
         }
 
@@ -1585,7 +1562,6 @@
     if (e.key === "Enter") sendMessage();
   });
 
-  loadMemoryState();
   renderConfirmedDraftUI();
   updateQuotaUI();
   updateSummary();
