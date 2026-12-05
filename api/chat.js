@@ -79,7 +79,20 @@ Analizza la foto quando presente, conferma in modo chiaro e conciso in italiano 
 
     let draftImageUrl = null;
     if (generateVisualDraft) {
-      const imageModels = ["gpt-image-1.5", "gpt-image-1", "gpt-image-1-mini", "dall-e-3"];
+      const imageModels = [
+        "gpt-image-2.6-sunburst",
+        "gpt-image-2.6-flare",
+        "gpt-image-2.5-sunburst-2026-09-08",
+        "gpt-image-2.5-flare-2026-09-08",
+        "gpt-image-2.5-flare",
+        "gpt-image-2.5-sunburst",
+        "gpt-image-2",
+        "gpt-image-2-2026-04-21",
+        "gpt-image-1.5",
+        "gpt-image-1",
+        "gpt-image-1-mini",
+        "dall-e-3",
+      ];
       const promptImg = `Studio catalog product photo of a single collectible vinyl figurine in classic Funko Pop style, full body standing front-facing on a circular base, oversized rounded square head, classic black round eyes, compact small body, sculpted matte vinyl hair and outfit, clean light gray studio background. Details: ${lastUserMessage}`;
 
       let imgErrorText = "";
@@ -115,41 +128,4 @@ Analizza la foto quando presente, conferma in modo chiaro e conciso in italiano 
   } catch (err) {
     return res.status(500).json({ error: `Errore server: ${err?.message || String(err)}` });
   }
-}
-function appendMessage(text, sender, draftUrl = null) {
-  const div = document.createElement("div");
-  div.className = `msg ${sender}`;
-  div.textContent = text;
-
-  if (draftUrl) {
-    const img = document.createElement("img");
-    img.src = draftUrl;
-    img.className = "draft";
-    img.alt = "Bozza Statuetta 3D";
-    img.style.maxWidth = "280px";
-    img.style.width = "100%";
-    img.style.borderRadius = "10px";
-    img.style.marginTop = "8px";
-    img.style.display = "block";
-
-    const dl = document.createElement("a");
-    dl.href = draftUrl;
-    dl.download = "bozza-statuetta-sculpto3d.png";
-    dl.textContent = "⬇️ Scarica foto";
-    dl.style.display = "inline-block";
-    dl.style.marginTop = "8px";
-    dl.style.padding = "6px 12px";
-    dl.style.background = "#10b981";
-    dl.style.color = "#052319";
-    dl.style.borderRadius = "8px";
-    dl.style.fontWeight = "700";
-    dl.style.textDecoration = "none";
-
-    div.appendChild(img);
-    div.appendChild(dl);
-  }
-
-  chatBox.appendChild(div);
-  chatBox.scrollTop = chatBox.scrollHeight;
-  return div;
 }
