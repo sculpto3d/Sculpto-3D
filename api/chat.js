@@ -16,6 +16,35 @@ function base64ToFile(dataUrl, filename = "reference.jpg") {
   return toFile(buffer, filename, { type: mimeType });
 }
 
+function buildStyleScript(style, lastUserMessage, cleanReplySummary) {
+  const normalized = (style || "funko_pop").toLowerCase();
+
+  if (normalized === "caricatura_semirealistica") {
+    return {
+      label: "Caricatura semirealistica",
+      systemNote:
+        "Stile richiesto: caricatura semirealistica (tratti espressivi accentuati ma realistici, texture credibili, proporzioni leggermente stilizzate, base elegante).",
+      prompt: `Studio product render of a collectible 3D semi-realistic caricature figurine standing front-facing on a circular display base, expressive stylized facial proportions while keeping strong likeness, natural skin and fabric textures, clean light gray studio background. Keep likeness and details from the reference. User request: ${lastUserMessage}. Specs: ${cleanReplySummary}`,
+    };
+  }
+
+  if (normalized === "funko_pet") {
+    return {
+      label: "Funko Pet",
+      systemNote:
+        "Stile richiesto: Funko Pet (statuetta in vinile stile Funko Pop dedicata a un animale domestico, testa grande, occhi tondi neri, corpo compatto su base circolare).",
+      prompt: `Studio catalog product photo of a single collectible vinyl pet figurine in classic Funko Pop style, full body standing or sitting front-facing on a circular base, oversized stylized head, classic black round eyes, compact vinyl body, sculpted fur and collar/accessories, clean light gray studio background. Keep pet likeness and details from the reference. User request: ${lastUserMessage}. Specs: ${cleanReplySummary}`,
+    };
+  }
+
+  return {
+    label: "Funko Pop",
+    systemNote:
+      "Stile richiesto: Funko Pop classico (figura intera in piedi e di fronte su base circolare, testa grande squadrata con angoli arrotondati, occhi neri tondi minimali, corpo compatto, capelli scolpiti).",
+    prompt: `Studio catalog product photo of a single collectible vinyl figurine in classic Funko Pop style, full body standing front-facing on a circular base, oversized rounded square head, classic black round eyes, compact small body, sculpted matte vinyl hair and outfit, clean light gray studio background. Keep likeness, hair, glasses, and outfit from the reference. User request: ${lastUserMessage}. Specs: ${cleanReplySummary}`,
+  };
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Metodo non consentito" });
@@ -31,7 +60,7 @@ export default async function handler(req, res) {
   const openai = new OpenAI({ apiKey });
 
   try {
-    const { messages, imageBase64, generateVisualDraft } = req.body || {};
+    const { messages, imageBase64, generateVisualDraft, style } = req.body || {};
     const safeMessages = Array.isArray(messages) ? messages : [];
     const lastUserMessage =
       (safeMessages.length > 0 ? safeMessages[safeMessages.length - 1].content : "") ||
@@ -40,8 +69,11 @@ export default async function handler(req, res) {
     const hasValidImage =
       typeof imageBase64 === "string" && imageBase64.startsWith("data:image/");
 
-    const systemPrompt = `Sei l'assistente ufficiale di Sculpto3D per statuette in vinile stile Funko Pop classico (figura intera in piedi e di fronte su base circolare, testa grande squadrata con angoli arrotondati, occhi neri tondi minimali, corpo compatto, capelli scolpiti).
-Analizza la foto quando presente (descrivendo con precisione tratti visibili come taglio/colore capelli, barba/baffi, occhiali, espressione, abiti e accessori senza mai inventare abiti o oggetti assenti), conferma in modo chiaro e conciso in italiano le modifiche richieste e chiudi con un breve riepilogo delle specifiche.`;
+    const styleConfig = buildStyleScript(style, lastUserMessage, "");
+
+    const systemPrompt = `Sei l'assistente ufficiale di Sculpto3D per statuette personalizzate.
+${styleConfig.systemNote}
+Analizza la foto quando presente (descrivendo tratti visibili, colori, accessori, posa e base senza inventare elementi assenti), conferma in italiano le modifiche richieste e chiudi con un breve riepilogo.`;
 
     const apiMessages = [{ role: "system", content: systemPrompt }];
 
@@ -102,8 +134,8 @@ Analizza la foto quando presente (descrivendo con precisione tratti visibili com
         "dall-e-3",
       ];
 
-      const cleanReplySummary = reply.replace(/\s+/g, " ").slice(0, 550);
-      const promptImg = `Studio catalog product photo of a single collectible vinyl figurine in classic Funko Pop style, full body standing front-facing on a circular base, oversized rounded square head, classic black round eyes, compact small body, sculpted matte vinyl hair and outfit, clean light gray studio background. Keep exact likeness, hair, facial hair, glasses, and outfit from the reference and conversation. User request: ${lastUserMessage}. Design specs: ${cleanReplySummary}`;
+      const cleanReplySummary = reply.replace(/\s+/g, " ").slice(0, 500);
+      const { prompt: promptImg } = buildStyleScript(style, lastUserMessage, cleanReplySummary);
 
       let imgErrorText = "";
       const refFile = hasValidImage ? await base64ToFile(imageBase64) : null;
@@ -153,7 +185,7 @@ Analizza la foto quando presente (descrivendo con precisione tratti visibili com
       }
     }
 
-    return res.status(200).json({ reply, draftImageUrl });
+    return res.status(200).json({ reply, draftImageUrl, style: styleConfig.label });
   } catch (err) {
     return res.status(500).json({ error: `Errore server: ${err?.message || String(err)}` });
   }
