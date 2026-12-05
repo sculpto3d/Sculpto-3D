@@ -1,4 +1,4 @@
-import OpenAI from "openai";
+import OpenAI, { toFile } from "openai";
 
 export const config = {
   api: {
@@ -7,6 +7,14 @@ export const config = {
     },
   },
 };
+
+function base64ToFile(dataUrl, filename = "reference.jpg") {
+  const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+  if (!match) return null;
+  const mimeType = match[1];
+  const buffer = Buffer.from(match[2], "base64");
+  return toFile(buffer, filename, { type: mimeType });
+}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -33,7 +41,7 @@ export default async function handler(req, res) {
       typeof imageBase64 === "string" && imageBase64.startsWith("data:image/");
 
     const systemPrompt = `Sei l'assistente ufficiale di Sculpto3D per statuette in vinile stile Funko Pop classico (figura intera in piedi e di fronte su base circolare, testa grande squadrata con angoli arrotondati, occhi neri tondi minimali, corpo compatto, capelli scolpiti).
-Analizza la foto quando presente, conferma in modo chiaro e conciso in italiano le modifiche richieste (colori, abiti, accessori, posa, base) e chiudi con un breve riepilogo delle specifiche.`;
+Analizza la foto quando presente (descrivendo con precisione tratti visibili come taglio/colore capelli, barba/baffi, occhiali, espressione, abiti e accessori senza mai inventare abiti o oggetti assenti), conferma in modo chiaro e conciso in italiano le modifiche richieste e chiudi con un breve riepilogo delle specifiche.`;
 
     const apiMessages = [{ role: "system", content: systemPrompt }];
 
@@ -60,7 +68,7 @@ Analizza la foto quando presente, conferma in modo chiaro e conciso in italiano 
         const completion = await openai.chat.completions.create({
           model,
           messages: apiMessages,
-          max_tokens: 400,
+          max_tokens: 450,
         });
         reply = completion.choices?.[0]?.message?.content || "Modifica registrata.";
         chatErrFinal = null;
@@ -93,19 +101,40 @@ Analizza la foto quando presente, conferma in modo chiaro e conciso in italiano 
         "gpt-image-1-mini",
         "dall-e-3",
       ];
-      const promptImg = `Studio catalog product photo of a single collectible vinyl figurine in classic Funko Pop style, full body standing front-facing on a circular base, oversized rounded square head, classic black round eyes, compact small body, sculpted matte vinyl hair and outfit, clean light gray studio background. Details: ${lastUserMessage}`;
+
+      const cleanReplySummary = reply.replace(/\s+/g, " ").slice(0, 550);
+      const promptImg = `Studio catalog product photo of a single collectible vinyl figurine in classic Funko Pop style, full body standing front-facing on a circular base, oversized rounded square head, classic black round eyes, compact small body, sculpted matte vinyl hair and outfit, clean light gray studio background. Keep exact likeness, hair, facial hair, glasses, and outfit from the reference and conversation. User request: ${lastUserMessage}. Design specs: ${cleanReplySummary}`;
 
       let imgErrorText = "";
+      const refFile = hasValidImage ? await base64ToFile(imageBase64) : null;
+
       for (const imgModel of imageModels) {
         try {
-          const imgRes = await openai.images.generate({
-            model: imgModel,
-            prompt: promptImg,
-            size: "1024x1024",
-          });
+          let imgRes = null;
 
-          const b64 = imgRes.data?.[0]?.b64_json;
-          const url = imgRes.data?.[0]?.url;
+          if (refFile && typeof openai.images?.edit === "function") {
+            try {
+              imgRes = await openai.images.edit({
+                model: imgModel,
+                image: refFile,
+                prompt: promptImg,
+                size: "1024x1024",
+              });
+            } catch (_) {
+              imgRes = null;
+            }
+          }
+
+          if (!imgRes) {
+            imgRes = await openai.images.generate({
+              model: imgModel,
+              prompt: promptImg,
+              size: "1024x1024",
+            });
+          }
+
+          const b64 = imgRes?.data?.[0]?.b64_json;
+          const url = imgRes?.data?.[0]?.url;
 
           if (b64) {
             draftImageUrl = `data:image/png;base64,${b64}`;
