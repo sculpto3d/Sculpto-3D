@@ -807,6 +807,25 @@
       color: rgba(255, 255, 255, 0.92);
     }
 
+    .verify-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.8rem;
+      margin-top: 14px;
+      cursor: pointer;
+      line-height: 1.35;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    .verify-error {
+      display: none;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: #fde047;
+      font-weight: 600;
+    }
+
     .cta-order {
       width: 100%;
       background: var(--orange);
@@ -1098,6 +1117,13 @@
         <span id="summaryConfirmedDraft">Nessuna</span>
       </div>
 
+      <label class="verify-box">
+        <input type="checkbox" id="quoteVerifiedCheck" style="margin-top:3px;" />
+        <span>Verifico e confermo il preventivo, le specifiche selezionate e la bozza.</span>
+      </label>
+
+      <div class="verify-error" id="quoteCheckError"></div>
+
       <button class="cta-order" onclick="sendOrder()">➤ Richiedi questa statuetta</button>
 
       <div class="no-payment-note">
@@ -1123,7 +1149,7 @@
   };
 
   let draftsUsed = 0;
-  let confirmedDraft = null; // { url, style, draftNumber }
+  let confirmedDraft = null;
   let imageBase64 = null;
   let selectedDraftStyle = "funko_pop";
   let chatHistory = [];
@@ -1266,30 +1292,73 @@
     });
   }
 
-  function sendOrder() {
-    const notes = document.getElementById('extraNotes').value.trim();
-    const total = document.getElementById('totalPrice').textContent;
+  async function sendOrder() {
+    const checkEl = document.getElementById("quoteVerifiedCheck");
+    const errEl = document.getElementById("quoteCheckError");
+    const notes = document.getElementById("extraNotes").value.trim();
+    const total = document.getElementById("totalPrice").textContent;
+
+    errEl.style.display = "none";
+    errEl.textContent = "";
+
+    if (!checkEl || !checkEl.checked) {
+      errEl.textContent = "Spunta la verifica del preventivo prima di inviare la richiesta.";
+      errEl.style.display = "block";
+      checkEl?.focus();
+      return;
+    }
 
     let draftInfo = "Nessuna bozza confermata";
+    let imageFile = null;
+
     if (confirmedDraft && confirmedDraft.url) {
       const isPublicUrl = /^https?:\/\//i.test(confirmedDraft.url);
       draftInfo = isPublicUrl
-        ? `Sì (Bozza #${confirmedDraft.draftNumber}, stile ${confirmedDraft.style}) — Link foto: ${confirmedDraft.url}`
-        : `Sì (Bozza #${confirmedDraft.draftNumber}, stile ${confirmedDraft.style}, salvata sul sito — ricorda di allegare anche l'immagine scaricata)`;
+        ? `Confermata (#${confirmedDraft.draftNumber}, stile ${confirmedDraft.style}) — Link: ${confirmedDraft.url}`
+        : `Confermata (#${confirmedDraft.draftNumber}, stile ${confirmedDraft.style}) — Se non si è allegata in automatico, inviala dalla galleria/download`;
+
+      try {
+        const res = await fetch(confirmedDraft.url);
+        const blob = await res.blob();
+        imageFile = new File(
+          [blob],
+          `bozza-statuetta-${confirmedDraft.draftNumber || 1}.png`,
+          { type: blob.type || "image/png" }
+        );
+      } catch (_) {
+        imageFile = null;
+      }
     }
 
     const msg =
-      `Ciao Sculpto3D! Vorrei inviare la mia statuetta confermata:\n` +
-      `- Modello: ${state.modelName}\n` +
+      `Ciao Sculpto3D! Ho verificato il preventivo e vorrei ordinare la statuetta:\n` +
+      `- Modello: ${state.modelName} (${document.getElementById("summaryModelPrice").textContent})\n` +
       `- Stile: ${state.styleName}\n` +
-      `- Confezione: ${state.boxName}\n` +
-      `- Spedizione: ${state.shipping}\n` +
-      `- Stima: ${total}\n` +
-      `- Foto bozza confermata: ${draftInfo}\n` +
-      `- Note aggiuntive: ${notes || 'Nessuna'}`;
+      `- Confezione: ${state.boxName} (${document.getElementById("summaryBoxPrice").textContent})\n` +
+      `- Spedizione: ${state.shipping} (${document.getElementById("summaryShipPrice").textContent})\n` +
+      `- Totale stimato / preventivo: ${total}\n` +
+      `- Bozza: ${draftInfo}\n` +
+      `- Note aggiuntive: ${notes || "Nessuna"}`;
+
+    if (
+      imageFile &&
+      navigator.share &&
+      (!navigator.canShare || navigator.canShare({ files: [imageFile] }))
+    ) {
+      try {
+        await navigator.share({
+          title: "Sculpto3D — Bozza e preventivo",
+          text: msg,
+          files: [imageFile],
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+    }
 
     const whatsappUrl = `https://wa.me/${PHONE_NUMBER}?text=${encodeURIComponent(msg)}`;
-    window.open(whatsappUrl, '_blank');
+    window.open(whatsappUrl, "_blank");
   }
 
   const photoInput = document.getElementById("photoInput");
