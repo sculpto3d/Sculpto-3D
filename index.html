@@ -322,7 +322,40 @@
       text-decoration: none;
     }
 
-    /* SEZIONE 02: ASSISTENTE AI & BOZZA */
+    /* IL PROCESSO */
+    .process-list {
+      margin-bottom: 56px;
+    }
+
+    .process-item {
+      display: flex;
+      gap: 20px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .process-num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--blue-bright);
+      min-width: 48px;
+    }
+
+    .process-item:nth-child(2) .process-num { color: var(--orange); }
+
+    .process-content h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .process-content p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* ASSISTENTE AI & BOZZA */
     .ai-studio-card {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -506,39 +539,6 @@
     .input-row button:disabled {
       opacity: 0.5;
       cursor: not-allowed;
-    }
-
-    /* SEZIONE 03: IL PROCESSO */
-    .process-list {
-      margin-bottom: 56px;
-    }
-
-    .process-item {
-      display: flex;
-      gap: 20px;
-      padding: 24px 0;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .process-num {
-      font-size: 2.2rem;
-      font-weight: 800;
-      line-height: 1;
-      color: var(--blue-bright);
-      min-width: 48px;
-    }
-
-    .process-item:nth-child(2) .process-num { color: var(--orange); }
-
-    .process-content h3 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .process-content p {
-      font-size: 0.9rem;
-      color: var(--text-muted);
     }
 
     /* SEZIONE 04: CONFIGURATORE & PREVENTIVO */
@@ -769,49 +769,10 @@
     </div>
   </section>
 
-  <!-- SEZIONE 02: ASSISTENTE AI & BOZZA -->
-  <section id="ai-studio">
+  <!-- SEZIONE 02: IL PROCESSO -->
+  <section id="processo">
     <div class="section-tag">
       <span class="num">02</span>
-      <span class="section-line"></span>
-      <span>STUDIO AI</span>
-    </div>
-    <h1 class="section-title">Prova la bozza <span class="text-blue">in chat.</span></h1>
-
-    <div class="ai-studio-card">
-      <label class="upload-box" for="photoInput">
-        <input type="file" id="photoInput" accept="image/*" hidden />
-        <div class="upload-icon">📸</div>
-        <h4 id="uploadTitle">Allega la foto di riferimento</h4>
-        <p id="uploadSub">Tocca per scegliere · JPG, PNG, WEBP</p>
-
-        <div class="preview-box" id="previewBox">
-          <img id="photoPreview" src="" alt="Anteprima foto" />
-          <span class="preview-label">Foto caricata! Ora scrivi in chat cosa vuoi creare o modificare.</span>
-        </div>
-      </label>
-
-      <div class="chat-box" id="chatBox">
-        <div class="msg bot">Ciao! Carica qui sopra una foto di riferimento per la tua statuetta, poi scrivimi come la vuoi personalizzare (es. "Fai una bozza con la maglia rossa e base nera").</div>
-      </div>
-
-      <div class="controls">
-        <label class="options-row">
-          <input type="checkbox" id="visualDraftToggle" checked />
-          Genera anche l'immagine della bozza 3D
-        </label>
-        <div class="input-row">
-          <input type="text" id="userInput" placeholder="Es. Cambia il colore della maglia in blu..." />
-          <button id="sendBtn">Invia</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SEZIONE 03: IL PROCESSO -->
-  <section>
-    <div class="section-tag">
-      <span class="num">03</span>
       <span class="section-line"></span>
       <span>IL PROCESSO</span>
     </div>
@@ -844,6 +805,45 @@
         <div class="process-content">
           <h3>Rifinitura e consegna</h3>
           <p>Rifiniture finali, imballaggio curato e spedizione direttamente a casa tua.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEZIONE 03: ASSISTENTE AI & BOZZA -->
+  <section id="ai-studio">
+    <div class="section-tag">
+      <span class="num">03</span>
+      <span class="section-line"></span>
+      <span>STUDIO AI</span>
+    </div>
+    <h1 class="section-title">Prova la bozza <span class="text-blue">in chat.</span></h1>
+
+    <div class="ai-studio-card">
+      <label class="upload-box" for="photoInput">
+        <input type="file" id="photoInput" accept="image/*" hidden />
+        <div class="upload-icon">📸</div>
+        <h4 id="uploadTitle">Allega la foto di riferimento</h4>
+        <p id="uploadSub">Tocca per scegliere · JPG, PNG, WEBP</p>
+
+        <div class="preview-box" id="previewBox">
+          <img id="photoPreview" src="" alt="Anteprima foto" />
+          <span class="preview-label">Foto caricata! Ora scrivi in chat cosa vuoi creare o modificare.</span>
+        </div>
+      </label>
+
+      <div class="chat-box" id="chatBox">
+        <div class="msg bot">Ciao! Carica qui sopra una foto di riferimento per la tua statuetta, poi scrivimi come la vuoi personalizzare (es. "Fai una bozza con la maglia rossa e base nera").</div>
+      </div>
+
+      <div class="controls">
+        <label class="options-row">
+          <input type="checkbox" id="visualDraftToggle" checked />
+          Genera anche l'immagine della bozza 3D
+        </label>
+        <div class="input-row">
+          <input type="text" id="userInput" placeholder="Es. Cambia il colore della maglia in blu..." />
+          <button id="sendBtn">Invia</button>
         </div>
       </div>
     </div>
