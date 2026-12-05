@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "dependencies": {
+    "@vercel/blob": "^1.1.1"
     "openai": "^4.77.0"
   }
 }
