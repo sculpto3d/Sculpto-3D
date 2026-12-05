@@ -20,6 +20,7 @@
       --blue: #2563eb;
       --blue-bright: #3b82f6;
       --green: #10b981;
+      --red: #ef4444;
     }
 
     * {
@@ -367,6 +368,30 @@
       gap: 14px;
     }
 
+    .quota-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(9, 11, 16, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .quota-badge {
+      background: var(--orange-bg);
+      color: var(--orange);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+
     .upload-box {
       border: 1.5px dashed rgba(255, 255, 255, 0.18);
       background: rgba(9, 11, 16, 0.65);
@@ -457,7 +482,7 @@
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
       min-height: 250px;
-      max-height: 420px;
+      max-height: 440px;
       overflow-y: auto;
       padding: 14px;
       display: flex;
@@ -466,7 +491,7 @@
     }
 
     .msg {
-      max-width: 88%;
+      max-width: 90%;
       padding: 10px 14px;
       border-radius: 14px;
       font-size: 0.9rem;
@@ -502,8 +527,14 @@
       border: 1px solid var(--border-subtle);
     }
 
+    .draft-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
     .download-btn {
-      align-self: flex-start;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -514,6 +545,83 @@
       padding: 7px 12px;
       border-radius: 999px;
       text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .like-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .dislike-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .feedback-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .confirmed-box {
+      display: none;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 16px;
+      padding: 12px 14px;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .confirmed-box.visible {
+      display: flex;
+    }
+
+    .confirmed-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .confirmed-body {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .confirmed-body img {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .confirmed-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
     }
 
     .controls {
@@ -846,6 +954,11 @@
     <h1 class="section-title">Prova la bozza <span class="text-blue">in chat.</span></h1>
 
     <div class="ai-studio-card">
+      <div class="quota-bar">
+        <span id="quotaText">Puoi creare fino a 3 bozze per sessione.</span>
+        <span class="quota-badge" id="quotaBadge">0 / 3 usate</span>
+      </div>
+
       <label class="upload-box" for="photoInput">
         <input type="file" id="photoInput" accept="image/*" hidden />
         <div class="upload-icon">📸</div>
@@ -863,14 +976,27 @@
         </div>
       </label>
 
+      <div class="confirmed-box" id="confirmedDraftBox">
+        <div class="confirmed-header">
+          <span>✅ Bozza confermata e salvata in memoria</span>
+          <span id="confirmedDraftStyle"></span>
+        </div>
+        <div class="confirmed-body">
+          <img id="confirmedDraftThumb" src="" alt="Bozza confermata" />
+          <div class="confirmed-meta">
+            Pronta per essere allegata/inviata insieme alle specifiche della tua statuetta. Puoi procedere all'ordine qui sotto.
+          </div>
+        </div>
+      </div>
+
       <div class="chat-box" id="chatBox">
-        <div class="msg bot">Ciao! Carica qui sopra una foto di riferimento per la tua statuetta, poi scrivimi come la vuoi personalizzare (es. "Fai una bozza con la maglia rossa e base nera").</div>
+        <div class="msg bot">Ciao! Carica qui sopra una foto di riferimento, scegli lo stile (Funko Pop, Caricatura semirealistica o Funko Pet) e scrivi come vuoi personalizzare la statuetta. Hai a disposizione fino a 3 bozze.</div>
       </div>
 
       <div class="controls">
         <label class="options-row">
           <input type="checkbox" id="visualDraftToggle" checked />
-          Genera anche l'immagine della bozza 3D
+          Genera anche l'immagine della bozza 3D (max 3 foto)
         </label>
         <div class="input-row">
           <input type="text" id="userInput" placeholder="Es. Cambia il colore della maglia in blu..." />
@@ -967,6 +1093,10 @@
         <span id="summaryShipName">Spedizione · Italia</span>
         <span id="summaryShipPrice">7 €</span>
       </div>
+      <div class="summary-row">
+        <span>Bozza confermata</span>
+        <span id="summaryConfirmedDraft">Nessuna</span>
+      </div>
 
       <button class="cta-order" onclick="sendOrder()">➤ Richiedi questa statuetta</button>
 
@@ -979,6 +1109,10 @@
 </div>
 
 <script>
+  const MAX_DRAFTS = 3;
+  const STORAGE_KEY = "sculpto3d_draft_state_v1";
+  const PHONE_NUMBER = "390000000000";
+
   const state = {
     modelName: 'Singola',
     modelPrice: 35,
@@ -987,6 +1121,76 @@
     styleName: 'Funko Pop',
     shipping: 'Italia'
   };
+
+  let draftsUsed = 0;
+  let confirmedDraft = null; // { url, style, draftNumber }
+  let imageBase64 = null;
+  let selectedDraftStyle = "funko_pop";
+  let chatHistory = [];
+
+  function saveMemoryState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        draftsUsed,
+        confirmedDraft,
+        selectedDraftStyle
+      }));
+    } catch (_) {}
+  }
+
+  function loadMemoryState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (typeof parsed.draftsUsed === "number") {
+        draftsUsed = Math.min(MAX_DRAFTS, Math.max(0, parsed.draftsUsed));
+      }
+      if (parsed.confirmedDraft && parsed.confirmedDraft.url) {
+        confirmedDraft = parsed.confirmedDraft;
+      }
+      if (parsed.selectedDraftStyle) {
+        selectedDraftStyle = parsed.selectedDraftStyle;
+      }
+    } catch (_) {}
+  }
+
+  function updateQuotaUI() {
+    const badge = document.getElementById("quotaBadge");
+    const text = document.getElementById("quotaText");
+    const remaining = Math.max(0, MAX_DRAFTS - draftsUsed);
+
+    badge.textContent = `${draftsUsed} / ${MAX_DRAFTS} usate`;
+
+    if (confirmedDraft) {
+      text.textContent = `Bozza #${confirmedDraft.draftNumber} confermata in memoria (${remaining} tentativi residui).`;
+    } else if (remaining === 0) {
+      text.textContent = "Hai raggiunto il limite di 3 bozze. Conferma una bozza o procedi all'invio.";
+      visualDraftToggle.checked = false;
+      visualDraftToggle.disabled = true;
+    } else {
+      text.textContent = `Hai ancora ${remaining} ${remaining === 1 ? "bozza disponibile" : "bozze disponibili"} su ${MAX_DRAFTS}.`;
+    }
+  }
+
+  function renderConfirmedDraftUI() {
+    const box = document.getElementById("confirmedDraftBox");
+    const thumb = document.getElementById("confirmedDraftThumb");
+    const styleLabel = document.getElementById("confirmedDraftStyle");
+    const summaryDraft = document.getElementById("summaryConfirmedDraft");
+
+    if (confirmedDraft && confirmedDraft.url) {
+      box.classList.add("visible");
+      thumb.src = confirmedDraft.url;
+      styleLabel.textContent = `Bozza #${confirmedDraft.draftNumber} · ${confirmedDraft.style}`;
+      summaryDraft.textContent = `Confermata (#${confirmedDraft.draftNumber})`;
+    } else {
+      box.classList.remove("visible");
+      thumb.src = "";
+      styleLabel.textContent = "";
+      summaryDraft.textContent = "Nessuna";
+    }
+  }
 
   function selectOption(group, el) {
     const parent = el.parentElement;
@@ -1063,10 +1267,28 @@
   }
 
   function sendOrder() {
-    const notes = document.getElementById('extraNotes').value;
+    const notes = document.getElementById('extraNotes').value.trim();
     const total = document.getElementById('totalPrice').textContent;
-    const msg = `Ciao Sculpto3D! Vorrei richiedere una statuetta:\n- Modello: ${state.modelName}\n- Stile: ${state.styleName}\n- Confezione: ${state.boxName}\n- Spedizione: ${state.shipping}\n- Stima: ${total}\n- Note: ${notes || 'Nessuna'}`;
-    const whatsappUrl = `https://wa.me/390000000000?text=${encodeURIComponent(msg)}`;
+
+    let draftInfo = "Nessuna bozza confermata";
+    if (confirmedDraft && confirmedDraft.url) {
+      const isPublicUrl = /^https?:\/\//i.test(confirmedDraft.url);
+      draftInfo = isPublicUrl
+        ? `Sì (Bozza #${confirmedDraft.draftNumber}, stile ${confirmedDraft.style}) — Link foto: ${confirmedDraft.url}`
+        : `Sì (Bozza #${confirmedDraft.draftNumber}, stile ${confirmedDraft.style}, salvata sul sito — ricorda di allegare anche l'immagine scaricata)`;
+    }
+
+    const msg =
+      `Ciao Sculpto3D! Vorrei inviare la mia statuetta confermata:\n` +
+      `- Modello: ${state.modelName}\n` +
+      `- Stile: ${state.styleName}\n` +
+      `- Confezione: ${state.boxName}\n` +
+      `- Spedizione: ${state.shipping}\n` +
+      `- Stima: ${total}\n` +
+      `- Foto bozza confermata: ${draftInfo}\n` +
+      `- Note aggiuntive: ${notes || 'Nessuna'}`;
+
+    const whatsappUrl = `https://wa.me/${PHONE_NUMBER}?text=${encodeURIComponent(msg)}`;
     window.open(whatsappUrl, '_blank');
   }
 
@@ -1080,17 +1302,20 @@
   const sendBtn = document.getElementById("sendBtn");
   const visualDraftToggle = document.getElementById("visualDraftToggle");
 
-  let imageBase64 = null;
-  let selectedDraftStyle = "funko_pop";
-  let chatHistory = [];
-
   document.querySelectorAll("#draftStylePicker .style-chip").forEach((chip) => {
+    if (chip.dataset.style === selectedDraftStyle) {
+      chip.classList.add("active");
+    } else {
+      chip.classList.remove("active");
+    }
+
     chip.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       document.querySelectorAll("#draftStylePicker .style-chip").forEach((c) => c.classList.remove("active"));
       chip.classList.add("active");
       selectedDraftStyle = chip.dataset.style;
+      saveMemoryState();
     });
   });
 
@@ -1125,7 +1350,7 @@
     reader.readAsDataURL(file);
   });
 
-  function appendMessage(text, sender, draftUrl = null) {
+  function appendMessage(text, sender, draftUrl = null, draftMeta = null) {
     const div = document.createElement("div");
     div.className = `msg ${sender}`;
 
@@ -1140,7 +1365,7 @@
 
       const dl = document.createElement("a");
       dl.href = draftUrl;
-      dl.download = "bozza-statuetta-sculpto3d.png";
+      dl.download = `bozza-statuetta-${draftMeta?.draftNumber || 1}.png`;
       dl.className = "download-btn";
       dl.textContent = "⬇️ Scarica foto";
 
@@ -1152,7 +1377,7 @@
 
           const tempLink = document.createElement("a");
           tempLink.href = blobUrl;
-          tempLink.download = "bozza-statuetta-sculpto3d.png";
+          tempLink.download = `bozza-statuetta-${draftMeta?.draftNumber || 1}.png`;
           document.body.appendChild(tempLink);
           tempLink.click();
           tempLink.remove();
@@ -1165,8 +1390,72 @@
         }
       });
 
+      const question = document.createElement("div");
+      question.className = "feedback-note";
+      question.textContent = "Ti piace questa bozza?";
+
+      const actions = document.createElement("div");
+      actions.className = "draft-actions";
+
+      const likeBtn = document.createElement("button");
+      likeBtn.type = "button";
+      likeBtn.className = "like-btn";
+      likeBtn.textContent = "✅ Mi piace";
+
+      const dislikeBtn = document.createElement("button");
+      dislikeBtn.type = "button";
+      dislikeBtn.className = "dislike-btn";
+      dislikeBtn.textContent = "❌ Non mi piace";
+
+      const statusMsg = document.createElement("div");
+      statusMsg.className = "feedback-note";
+
+      likeBtn.addEventListener("click", () => {
+        const ok = window.confirm(
+          "Confermi questa bozza come foto definitiva per la tua statuetta? Verrà salvata in memoria per l'invio."
+        );
+        if (!ok) return;
+
+        confirmedDraft = {
+          url: draftUrl,
+          style: draftMeta?.style || selectedDraftStyle,
+          draftNumber: draftMeta?.draftNumber || draftsUsed
+        };
+        saveMemoryState();
+        renderConfirmedDraftUI();
+        updateQuotaUI();
+
+        likeBtn.disabled = true;
+        dislikeBtn.disabled = true;
+        statusMsg.style.color = "var(--green)";
+        statusMsg.textContent =
+          "Confermata e salvata in memoria! Ora puoi completare le opzioni in basso e inviare tutto al numero.";
+      });
+
+      dislikeBtn.addEventListener("click", () => {
+        likeBtn.disabled = true;
+        dislikeBtn.disabled = true;
+        const left = Math.max(0, MAX_DRAFTS - draftsUsed);
+
+        if (left > 0) {
+          statusMsg.style.color = "#fca5a5";
+          statusMsg.textContent = `Peccato! Hai ancora ${left} ${left === 1 ? "bozza disponibile" : "bozze disponibili"}: scrivi in chat cosa cambiare e invia per generarne un'altra.`;
+          userInput.focus();
+        } else {
+          statusMsg.style.color = "#fca5a5";
+          statusMsg.textContent =
+            "Hai esaurito le 3 bozze disponibili. Puoi comunque confermare una bozza o inviare le tue specifiche e note al numero.";
+        }
+      });
+
+      actions.appendChild(dl);
+      actions.appendChild(likeBtn);
+      actions.appendChild(dislikeBtn);
+
       wrap.appendChild(img);
-      wrap.appendChild(dl);
+      wrap.appendChild(question);
+      wrap.appendChild(actions);
+      wrap.appendChild(statusMsg);
       div.appendChild(wrap);
     } else {
       div.textContent = text;
@@ -1180,6 +1469,17 @@
   async function sendMessage() {
     const text = userInput.value.trim();
     if (!text && !imageBase64) return;
+
+    const wantsImage = visualDraftToggle.checked;
+    if (wantsImage && draftsUsed >= MAX_DRAFTS) {
+      appendMessage(
+        `Hai già creato il massimo di ${MAX_DRAFTS} bozze per questa sessione. Puoi confermare una bozza o procedere all'invio delle specifiche al numero.`,
+        "bot"
+      );
+      visualDraftToggle.checked = false;
+      updateQuotaUI();
+      return;
+    }
 
     const messageText = text || "Analizza questa foto per creare una bozza della statuetta.";
     appendMessage(messageText, "user");
@@ -1197,7 +1497,7 @@
           messages: chatHistory,
           imageBase64,
           style: selectedDraftStyle,
-          generateVisualDraft: visualDraftToggle.checked,
+          generateVisualDraft: wantsImage,
         }),
       });
 
@@ -1207,7 +1507,18 @@
       if (!res.ok) {
         appendMessage("Errore: " + (data.error || "Impossibile rispondere."), "bot");
       } else {
-        appendMessage(data.reply, "bot", data.draftImageUrl);
+        let draftMeta = null;
+        if (data.draftImageUrl && wantsImage) {
+          draftsUsed = Math.min(MAX_DRAFTS, draftsUsed + 1);
+          draftMeta = {
+            draftNumber: draftsUsed,
+            style: data.style || selectedDraftStyle
+          };
+          saveMemoryState();
+          updateQuotaUI();
+        }
+
+        appendMessage(data.reply, "bot", data.draftImageUrl, draftMeta);
         chatHistory.push({ role: "assistant", content: data.reply });
       }
     } catch (err) {
@@ -1222,6 +1533,11 @@
   userInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") sendMessage();
   });
+
+  loadMemoryState();
+  renderConfirmedDraftUI();
+  updateQuotaUI();
+  updateSummary();
 </script>
 
 </body>
