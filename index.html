@@ -157,7 +157,7 @@
       -webkit-text-stroke: 1px rgba(255, 255, 255, 0.75);
     }
 
-    /* SEZIONE 01: VETRINA A SCORRIMENTO MANUALE SENZA TITOLI */
+    /* SEZIONE 01: VETRINA A SCORRIMENTO MANUALE INFINITO SENZA TITOLI */
     .manual-showcase {
       display: flex;
       gap: 14px;
@@ -688,7 +688,13 @@
   <!-- NAVBAR CON LOGO -->
   <header>
     <a href="#" class="logo" aria-label="Sculpto3D">
-      <img src="./assets/IMG_7175.jpg" alt="Sculpto3D Logo" class="logo-img" />
+      <img
+        id="siteLogo"
+        src="./assets/IMG_7175.jpg"
+        alt="Sculpto3D Logo"
+        class="logo-img"
+        onerror="handleLogoError(this)"
+      />
     </a>
     <div class="nav-actions">
       <div class="lang-switch">
@@ -699,7 +705,7 @@
     </div>
   </header>
 
-  <!-- SEZIONE 01: LA VETRINA A SCORRIMENTO MANUALE SENZA TITOLI -->
+  <!-- SEZIONE 01: LA VETRINA A SCORRIMENTO MANUALE INFINITO SENZA TITOLI -->
   <section id="vetrina">
     <div class="section-tag">
       <span class="num">01</span>
@@ -898,6 +904,22 @@
 </div>
 
 <script>
+  const LOGO_FALLBACKS = [
+    "./assets/IMG_7175.jpg",
+    "./assets/IMG_7175.JPG",
+    "./assets/IMG_7175.jpeg",
+    "./assets/IMG_7175.JPEG",
+    "./assets/lavori/IMG_7175.jpg"
+  ];
+  let logoFallbackIndex = 0;
+
+  function handleLogoError(imgEl) {
+    logoFallbackIndex += 1;
+    if (logoFallbackIndex < LOGO_FALLBACKS.length) {
+      imgEl.src = LOGO_FALLBACKS[logoFallbackIndex];
+    }
+  }
+
   const WORKS_IMAGES = [
     "./assets/lavori/0F32D05B-0B03-49A1-A4D2-CE2363D97980.png",
     "./assets/lavori/14CAE554-C3FD-4368-9E2F-BD28AA4671B0.png",
@@ -918,23 +940,34 @@
     "./assets/lavori/IMG_0838.jpeg"
   ];
 
-  function shuffleArray(items) {
-    const arr = [...items];
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
-  }
-
-  function renderRandomShowcase() {
+  function renderInfiniteManualShowcase() {
     const slider = document.getElementById("showcaseSlider");
     if (!slider || WORKS_IMAGES.length === 0) return;
 
-    const randomized = shuffleArray(WORKS_IMAGES);
-    slider.innerHTML = randomized
+    const baseList = [...WORKS_IMAGES];
+    let items = [...baseList, ...baseList, ...baseList];
+
+    slider.innerHTML = items
       .map((src) => `<div class="showcase-slide"><img src="${src}" alt="" loading="lazy" /></div>`)
       .join("");
+
+    slider.addEventListener("scroll", () => {
+      const singleCycleWidth = slider.scrollWidth / 3;
+      if (singleCycleWidth <= 0) return;
+
+      if (slider.scrollLeft >= singleCycleWidth * 2) {
+        slider.scrollLeft -= singleCycleWidth;
+      } else if (slider.scrollLeft <= 10) {
+        slider.scrollLeft += singleCycleWidth;
+      }
+    }, { passive: true });
+
+    requestAnimationFrame(() => {
+      const singleCycleWidth = slider.scrollWidth / 3;
+      if (singleCycleWidth > 0) {
+        slider.scrollLeft = singleCycleWidth;
+      }
+    });
   }
 
   const MAX_DRAFTS = 3;
@@ -1374,7 +1407,7 @@
     if (e.key === "Enter") sendMessage();
   });
 
-  renderRandomShowcase();
+  renderInfiniteManualShowcase();
   renderConfirmedDraftUI();
   updateQuotaUI();
   updateSummary();
