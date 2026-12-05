@@ -170,7 +170,7 @@
       display: flex;
       gap: 14px;
       width: max-content;
-      animation: autoScrollWorks var(--scroll-duration, 28s) linear infinite;
+      animation: autoScrollWorks var(--scroll-duration, 22s) linear infinite;
     }
 
     .auto-showcase:hover .auto-showcase-track,
@@ -700,7 +700,7 @@
   <!-- NAVBAR CON LOGO -->
   <header>
     <a href="#" class="logo" aria-label="Sculpto3D">
-      <img src="./assets/logo.jpg" alt="Sculpto3D Logo" class="logo-img" />
+      <img src="./assets/IMG_7175.jpg" alt="Sculpto3D Logo" class="logo-img" />
     </a>
     <div class="nav-actions">
       <div class="lang-switch">
@@ -948,7 +948,7 @@
     const randomized = shuffleArray(WORKS_IMAGES);
     const loopItems = [...randomized, ...randomized];
 
-    track.style.setProperty("--scroll-duration", `${Math.max(18, randomized.length * 4.5)}s`);
+    track.style.setProperty("--scroll-duration", `${Math.max(14, randomized.length * 3.2)}s`);
     track.innerHTML = loopItems
       .map((src) => `<div class="showcase-slide"><img src="${src}" alt="" loading="lazy" /></div>`)
       .join("");
