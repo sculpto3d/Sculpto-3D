@@ -622,6 +622,7 @@
     .confirmed-meta {
       font-size: 0.78rem;
       color: var(--text-muted);
+      word-break: break-word;
     }
 
     .controls {
@@ -983,8 +984,8 @@
         </div>
         <div class="confirmed-body">
           <img id="confirmedDraftThumb" src="" alt="Bozza confermata" />
-          <div class="confirmed-meta">
-            Pronta per essere inviata insieme alle specifiche della tua statuetta. Puoi procedere all'ordine qui sotto.
+          <div class="confirmed-meta" id="confirmedDraftMeta">
+            Pronta per essere inviata insieme alle specifiche della tua statuetta.
           </div>
         </div>
       </div>
@@ -1146,7 +1147,7 @@
       if (typeof parsed.draftsUsed === "number") {
         draftsUsed = Math.min(MAX_DRAFTS, Math.max(0, parsed.draftsUsed));
       }
-      if (parsed.confirmedDraft && parsed.confirmedDraft.url) {
+      if (parsed.confirmedDraft && (parsed.confirmedDraft.publicUrl || parsed.confirmedDraft.url)) {
         confirmedDraft = parsed.confirmedDraft;
       }
       if (parsed.selectedDraftStyle) {
@@ -1177,17 +1178,23 @@
     const box = document.getElementById("confirmedDraftBox");
     const thumb = document.getElementById("confirmedDraftThumb");
     const styleLabel = document.getElementById("confirmedDraftStyle");
+    const metaLabel = document.getElementById("confirmedDraftMeta");
     const summaryDraft = document.getElementById("summaryConfirmedDraft");
 
-    if (confirmedDraft && confirmedDraft.url) {
+    const previewSrc = confirmedDraft?.publicUrl || confirmedDraft?.url;
+    if (confirmedDraft && previewSrc) {
       box.classList.add("visible");
-      thumb.src = confirmedDraft.url;
+      thumb.src = previewSrc;
       styleLabel.textContent = `Bozza #${confirmedDraft.draftNumber} · ${confirmedDraft.style}`;
+      metaLabel.textContent = confirmedDraft.publicUrl
+        ? `Link pronto per WhatsApp: ${confirmedDraft.publicUrl}`
+        : "Pronta per essere inviata insieme alle specifiche della tua statuetta.";
       summaryDraft.textContent = `Confermata (#${confirmedDraft.draftNumber})`;
     } else {
       box.classList.remove("visible");
       thumb.src = "";
       styleLabel.textContent = "";
+      metaLabel.textContent = "Pronta per essere inviata insieme alle specifiche della tua statuetta.";
       summaryDraft.textContent = "Nessuna";
     }
   }
@@ -1266,29 +1273,50 @@
     });
   }
 
-  function triggerDirectDraftDownload() {
-    if (!confirmedDraft || !confirmedDraft.url) return;
-    if (/^https?:\/\//i.test(confirmedDraft.url)) return;
+  async function uploadDraftToBlob(draftUrl, draftNumber, style) {
+    if (!draftUrl) return null;
+    if (/^https?:\/\//i.test(draftUrl) && draftUrl.includes("blob.vercel-storage.com")) {
+      return draftUrl;
+    }
 
-    const link = document.createElement("a");
-    link.href = confirmedDraft.url;
-    link.download = `bozza-statuetta-${confirmedDraft.draftNumber || 1}.png`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    const res = await fetch("/api/upload-draft", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ imageUrl: draftUrl, draftNumber, style }),
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.url) {
+      throw new Error(data.error || "Upload bozza fallito");
+    }
+    return data.url;
   }
 
-  function sendOrder() {
+  async function sendOrder() {
     const notes = document.getElementById("extraNotes").value.trim();
     const total = document.getElementById("totalPrice").textContent;
 
     let draftInfo = "Nessuna bozza confermata";
-    if (confirmedDraft && confirmedDraft.url) {
-      const isPublicUrl = /^https?:\/\//i.test(confirmedDraft.url);
-      draftInfo = isPublicUrl
-        ? `Confermata (#${confirmedDraft.draftNumber}, stile ${confirmedDraft.style}) — Foto: ${confirmedDraft.url}`
-        : `Confermata (#${confirmedDraft.draftNumber}, stile ${confirmedDraft.style}) — File bozza-statuetta-${confirmedDraft.draftNumber}.png salvato sul dispositivo`;
-      triggerDirectDraftDownload();
+    if (confirmedDraft) {
+      let publicUrl = confirmedDraft.publicUrl || null;
+      if (!publicUrl && confirmedDraft.url) {
+        try {
+          publicUrl = await uploadDraftToBlob(
+            confirmedDraft.url,
+            confirmedDraft.draftNumber,
+            confirmedDraft.style
+          );
+          confirmedDraft.publicUrl = publicUrl;
+          saveMemoryState();
+          renderConfirmedDraftUI();
+        } catch (_) {
+          publicUrl = null;
+        }
+      }
+
+      draftInfo = publicUrl
+        ? `Confermata (#${confirmedDraft.draftNumber}, stile ${confirmedDraft.style}) — Foto: ${publicUrl}`
+        : `Confermata (#${confirmedDraft.draftNumber}, stile ${confirmedDraft.style})`;
     }
 
     const msg =
@@ -1423,21 +1451,36 @@
       const statusMsg = document.createElement("div");
       statusMsg.className = "feedback-note";
 
-      likeBtn.addEventListener("click", () => {
+      likeBtn.addEventListener("click", async () => {
+        likeBtn.disabled = true;
+        dislikeBtn.disabled = true;
+        statusMsg.style.color = "var(--text-muted)";
+        statusMsg.textContent = "Salvataggio della bozza in corso...";
+
+        const draftNumber = draftMeta?.draftNumber || draftsUsed;
+        const style = draftMeta?.style || selectedDraftStyle;
+        let publicUrl = null;
+
+        try {
+          publicUrl = await uploadDraftToBlob(draftUrl, draftNumber, style);
+        } catch (_) {
+          publicUrl = null;
+        }
+
         confirmedDraft = {
           url: draftUrl,
-          style: draftMeta?.style || selectedDraftStyle,
-          draftNumber: draftMeta?.draftNumber || draftsUsed
+          publicUrl,
+          style,
+          draftNumber
         };
         saveMemoryState();
         renderConfirmedDraftUI();
         updateQuotaUI();
 
-        likeBtn.disabled = true;
-        dislikeBtn.disabled = true;
         statusMsg.style.color = "var(--green)";
-        statusMsg.textContent =
-          "Confermata e salvata in memoria! Ora puoi completare le opzioni in basso e inviare tutto al numero.";
+        statusMsg.textContent = publicUrl
+          ? "Confermata e caricata! Il link alla foto sarà incluso nell'invio su WhatsApp."
+          : "Confermata e salvata in memoria! Ora puoi completare le opzioni in basso e inviare tutto al numero.";
       });
 
       dislikeBtn.addEventListener("click", () => {
