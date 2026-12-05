@@ -60,7 +60,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 24px;
+      margin-bottom: 28px;
     }
 
     .logo {
@@ -138,48 +138,6 @@
       place-items: center;
     }
 
-    /* BANNER NUOVA COLLEZIONE */
-    .promo-banner {
-      background: linear-gradient(135deg, #271a0c 0%, #141210 100%);
-      border: 1px solid rgba(249, 115, 22, 0.25);
-      border-radius: 22px;
-      padding: 24px 20px;
-      margin-bottom: 40px;
-    }
-
-    .eyebrow-gold {
-      font-size: 0.7rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #d99b4e;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .promo-banner h2 {
-      font-size: 1.75rem;
-      font-weight: 800;
-      margin-bottom: 18px;
-      letter-spacing: -0.02em;
-    }
-
-    .promo-banner h2 span { color: var(--orange); }
-
-    .btn-gradient {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: linear-gradient(90deg, #facc15 0%, #f97316 100%);
-      color: #090b10;
-      font-weight: 700;
-      font-size: 0.9rem;
-      padding: 12px 20px;
-      border-radius: 999px;
-      text-decoration: none;
-      border: none;
-      cursor: pointer;
-    }
-
     /* INTESTAZIONI SEZIONE */
     .section-tag {
       display: flex;
@@ -215,112 +173,60 @@
       -webkit-text-stroke: 1px rgba(255, 255, 255, 0.75);
     }
 
-    /* SEZIONE 01: VETRINA */
-    .filter-pills {
+    /* SEZIONE 01: VETRINA A SCORRIMENTO */
+    .scroll-showcase {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 24px;
-    }
-
-    .pill {
-      background: transparent;
-      border: 1px solid var(--border-subtle);
-      color: var(--text-muted);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .pill.active {
-      background: var(--orange);
-      border-color: var(--orange);
-      color: #090b10;
-      font-weight: 700;
-    }
-
-    .gallery-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 10px;
       margin-bottom: 56px;
+      scrollbar-width: none;
     }
 
-    .gallery-card {
+    .scroll-showcase::-webkit-scrollbar {
+      display: none;
+    }
+
+    .showcase-slide {
       position: relative;
+      flex: 0 0 82%;
+      height: 290px;
       border-radius: 22px;
       overflow: hidden;
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      height: 300px;
+      scroll-snap-align: start;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      padding: 16px;
+      justify-content: flex-end;
+      padding: 18px;
     }
 
-    .gallery-card img {
+    .showcase-slide img {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
       z-index: 0;
-      filter: brightness(0.8);
-      transition: transform 0.4s ease;
+      filter: brightness(0.82);
     }
 
-    .gallery-card:hover img { transform: scale(1.04); }
-
-    .gallery-card::after {
+    .showcase-slide::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, rgba(9,11,16,0.92) 0%, rgba(9,11,16,0.1) 50%, rgba(9,11,16,0.4) 100%);
+      background: linear-gradient(to top, rgba(9, 11, 16, 0.9) 0%, rgba(9, 11, 16, 0.12) 60%, rgba(9, 11, 16, 0.25) 100%);
       z-index: 1;
     }
 
-    .card-badge {
+    .showcase-caption {
       position: relative;
       z-index: 2;
-      align-self: flex-start;
-      background: rgba(9, 11, 16, 0.7);
-      backdrop-filter: blur(6px);
-      border: 1px solid var(--border-subtle);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #d1d5db;
-    }
-
-    .card-footer {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .card-footer h3 {
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 700;
-    }
-
-    .arrow-circle {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: #ffffff;
-      color: #090b10;
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      text-decoration: none;
     }
 
     /* IL PROCESSO */
@@ -676,7 +582,7 @@
       cursor: not-allowed;
     }
 
-    /* SEZIONE 04: CONFIGURATORE & PREVENTIVO */
+    /* SEZIONE 04: CONFIGURATORE & RIEPILOGO */
     .config-label {
       font-size: 0.72rem;
       letter-spacing: 0.14em;
@@ -690,12 +596,6 @@
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .stack-1 {
-      display: flex;
-      flex-direction: column;
       gap: 10px;
     }
 
@@ -723,24 +623,6 @@
     .option-card p {
       font-size: 0.8rem;
       color: var(--text-muted);
-    }
-
-    textarea.extra-notes {
-      width: 100%;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 14px 16px;
-      color: #fff;
-      font-size: 0.88rem;
-      margin-top: 14px;
-      resize: vertical;
-      min-height: 76px;
-    }
-
-    textarea.extra-notes:focus {
-      outline: none;
-      border-color: var(--orange);
     }
 
     .shipping-toggle {
@@ -858,15 +740,8 @@
     </div>
   </header>
 
-  <!-- BANNER COLLEZIONE -->
-  <section class="promo-banner">
-    <div class="eyebrow-gold" data-it="NUOVA COLLEZIONE IN ARRIVO" data-en="NEW COLLECTION COMING SOON">NUOVA COLLEZIONE IN ARRIVO</div>
-    <h2>Icone <span>Napoletane</span></h2>
-    <a href="#configuratore" class="btn-gradient">Scopri e mettiti in lista ↗</a>
-  </section>
-
-  <!-- SEZIONE 01: LA VETRINA -->
-  <section>
+  <!-- SEZIONE 01: LA VETRINA A SCORRIMENTO -->
+  <section id="vetrina">
     <div class="section-tag">
       <span class="num">01</span>
       <span class="section-line"></span>
@@ -874,32 +749,21 @@
     </div>
     <h1 class="section-title">Pezzi unici, già nati <span class="text-blue">nel nostro laboratorio.</span></h1>
 
-    <div class="filter-pills">
-      <button class="pill active" onclick="filterGallery('all', this)">Tutti</button>
-      <button class="pill" onclick="filterGallery('collezione', this)">Collezione</button>
-      <button class="pill" onclick="filterGallery('artisti', this)">Artisti</button>
-      <button class="pill" onclick="filterGallery('personaggi', this)">Personaggi</button>
-      <button class="pill" onclick="filterGallery('personalizzate', this)">Personalizzate</button>
-      <button class="pill" onclick="filterGallery('pet', this)">Pet</button>
-    </div>
-
-    <div class="gallery-grid" id="gallery">
-      <article class="gallery-card" data-cat="personalizzate">
-        <span class="card-badge">PERSONALIZZATE</span>
-        <img src="https://images.unsplash.com/photo-1608889476561-6242cfdbf622?auto=format&fit=crop&w=800&q=80" alt="Tu e la tua star">
-        <div class="card-footer">
-          <h3>Tu e la tua star</h3>
-          <a href="#ai-studio" class="arrow-circle">↗</a>
-        </div>
+    <!-- Per aggiungere nuove foto in seguito, duplica un blocco <article class="showcase-slide"> qui dentro -->
+    <div class="scroll-showcase" id="showcaseSlider">
+      <article class="showcase-slide">
+        <img src="https://images.unsplash.com/photo-1608889476561-6242cfdbf622?auto=format&fit=crop&w=800&q=80" alt="Lavoro 1">
+        <div class="showcase-caption">Lavoro 01</div>
       </article>
 
-      <article class="gallery-card" data-cat="artisti">
-        <span class="card-badge">ARTISTI</span>
-        <img src="https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=800&q=80" alt="Achille Lauro">
-        <div class="card-footer">
-          <h3>Achille Lauro</h3>
-          <a href="#ai-studio" class="arrow-circle">↗</a>
-        </div>
+      <article class="showcase-slide">
+        <img src="https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=800&q=80" alt="Lavoro 2">
+        <div class="showcase-caption">Lavoro 02</div>
+      </article>
+
+      <article class="showcase-slide">
+        <img src="https://images.unsplash.com/photo-1581235720704-06d3acfcb36f?auto=format&fit=crop&w=800&q=80" alt="Lavoro 3">
+        <div class="showcase-caption">Lavoro 03</div>
       </article>
     </div>
   </section>
@@ -1007,7 +871,7 @@
     </div>
   </section>
 
-  <!-- SEZIONE 04: CONFIGURATORE & PREVENTIVO -->
+  <!-- SEZIONE 04: ORDINA -->
   <section id="configuratore">
     <div class="section-tag">
       <span class="num">04</span>
@@ -1050,25 +914,6 @@
       </div>
     </div>
 
-    <!-- STILE -->
-    <span class="config-label">STILE DELLA STATUETTA</span>
-    <div class="stack-1" id="styleGroup">
-      <div class="option-card" data-name="Realistico" onclick="selectOption('style', this)">
-        <h4>Realistico</h4>
-        <p>Dipinto, proporzioni naturali</p>
-      </div>
-      <div class="option-card" data-name="Mini Chibi" onclick="selectOption('style', this)">
-        <h4>Mini Chibi</h4>
-        <p>Testa grande, look simpatico</p>
-      </div>
-      <div class="option-card selected" data-name="Funko Pop" onclick="selectOption('style', this)">
-        <h4>Funko Pop</h4>
-        <p>Testa quadrata, occhi da vinile</p>
-      </div>
-    </div>
-
-    <textarea class="extra-notes" id="extraNotes" placeholder="Dettagli extra (facoltativo): es. con la maglia della mia squadra, in posa da supereroe..."></textarea>
-
     <!-- SPEDIZIONE -->
     <span class="config-label">SPEDIZIONE</span>
     <div class="shipping-toggle">
@@ -1079,11 +924,11 @@
 
     <!-- RIEPILOGO -->
     <div class="summary-card">
-      <div class="summary-tag">STIMA</div>
+      <div class="summary-tag">RIEPILOGO</div>
       <div class="summary-price" id="totalPrice">42 €</div>
 
       <div class="summary-row">
-        <span id="summaryModelStyle">Singola · Funko Pop</span>
+        <span id="summaryModelName">Singola</span>
         <span id="summaryModelPrice">35 €</span>
       </div>
       <div class="summary-row">
@@ -1119,7 +964,6 @@
     modelPrice: 35,
     boxName: 'Box in carta',
     boxPrice: 0,
-    styleName: 'Funko Pop',
     shipping: 'Italia'
   };
 
@@ -1129,7 +973,6 @@
   let selectedDraftStyle = "funko_pop";
   let chatHistory = [];
 
-  // Pulisce eventuali vecchi salvataggi in localStorage così l'aggiornamento pagina resetta sempre il limite
   try {
     localStorage.removeItem(LEGACY_STORAGE_KEY);
   } catch (_) {}
@@ -1191,8 +1034,6 @@
     } else if (group === 'box') {
       state.boxName = el.dataset.name;
       state.boxPrice = Number(el.dataset.price);
-    } else if (group === 'style') {
-      state.styleName = el.dataset.name;
     }
     updateSummary();
   }
@@ -1206,14 +1047,14 @@
 
   function updateSummary() {
     const totalEl = document.getElementById('totalPrice');
-    const modelStyleEl = document.getElementById('summaryModelStyle');
+    const modelNameEl = document.getElementById('summaryModelName');
     const modelPriceEl = document.getElementById('summaryModelPrice');
     const boxNameEl = document.getElementById('summaryBoxName');
     const boxPriceEl = document.getElementById('summaryBoxPrice');
     const shipNameEl = document.getElementById('summaryShipName');
     const shipPriceEl = document.getElementById('summaryShipPrice');
 
-    modelStyleEl.textContent = `${state.modelName} · ${state.styleName}`;
+    modelNameEl.textContent = state.modelName;
     boxNameEl.textContent = state.boxName;
     boxPriceEl.textContent = state.boxPrice === 0 ? 'Inclusa' : `+${state.boxPrice} €`;
     shipNameEl.textContent = `Spedizione · ${state.shipping}`;
@@ -1236,14 +1077,6 @@
     modelPriceEl.textContent = `${state.modelPrice} €`;
     shipPriceEl.textContent = shipCost === 0 ? 'Gratuita' : `${shipCost} €`;
     totalEl.textContent = `${subtotal + shipCost} €`;
-  }
-
-  function filterGallery(category, btn) {
-    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.querySelectorAll('.gallery-card').forEach(card => {
-      card.style.display = (category === 'all' || card.dataset.cat === category) ? 'flex' : 'none';
-    });
   }
 
   function setLang(lang, btn) {
@@ -1274,7 +1107,6 @@
   }
 
   async function sendOrder() {
-    const notes = document.getElementById("extraNotes").value.trim();
     const total = document.getElementById("totalPrice").textContent;
 
     let draftInfo = "Nessuna bozza confermata";
@@ -1302,12 +1134,10 @@
     const msg =
       `Ciao Sculpto3D! Vorrei ordinare la statuetta:\n` +
       `- Modello: ${state.modelName} (${document.getElementById("summaryModelPrice").textContent})\n` +
-      `- Stile: ${state.styleName}\n` +
       `- Confezione: ${state.boxName} (${document.getElementById("summaryBoxPrice").textContent})\n` +
       `- Spedizione: ${state.shipping} (${document.getElementById("summaryShipPrice").textContent})\n` +
       `- Preventivo / stima: ${total}\n` +
-      `- Bozza: ${draftInfo}\n` +
-      `- Note aggiuntive: ${notes || "Nessuna"}`;
+      `- Bozza: ${draftInfo}`;
 
     const whatsappUrl = `https://wa.me/${PHONE_NUMBER}?text=${encodeURIComponent(msg)}`;
     window.open(whatsappUrl, "_blank");
