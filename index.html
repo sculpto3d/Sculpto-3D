@@ -3,868 +3,171 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sculpto3D — Dalla foto alla mensola</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Sculpto3D — Configuratore Statuette AI</title>
   <style>
-    :root {
-      --bg-dark: #090b10;
-      --bg-card: #10141f;
-      --bg-card-hover: #161c2b;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --text-main: #ffffff;
-      --text-muted: #8e96aa;
-      --orange: #f97316;
-      --orange-bg: rgba(249, 115, 22, 0.12);
-      --blue: #2563eb;
-      --blue-bright: #3b82f6;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      line-height: 1.5;
-      overflow-x: hidden;
-    }
-
-    .container {
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    /* NAVBAR */
-    header {
-      position: sticky;
-      top: 12px;
-      z-index: 100;
-      background: rgba(16, 20, 31, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 24px;
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.1rem;
-      letter-spacing: -0.02em;
-    }
-
-    .logo-icon {
-      width: 30px;
-      height: 30px;
-      background: #131929;
-      border-radius: 8px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 3px;
-      padding: 6px;
-    }
-
-    .logo-icon span {
-      height: 3px;
-      border-radius: 2px;
-      display: block;
-    }
-    .logo-icon span:nth-child(1) { width: 100%; background: #fff; }
-    .logo-icon span:nth-child(2) { width: 70%; background: var(--orange); }
-    .logo-icon span:nth-child(3) { width: 85%; background: var(--blue-bright); }
-
-    .logo span.accent { color: var(--orange); }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .lang-switch {
-      background: #090b10;
-      border: 1px solid var(--border-subtle);
-      border-radius: 999px;
-      padding: 3px;
-      display: flex;
-    }
-
-    .lang-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .lang-btn.active {
-      background: #ffffff;
-      color: #090b10;
-    }
-
-    .menu-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid var(--border-subtle);
-      background: transparent;
-      color: #fff;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-    }
-
-    /* BANNER NUOVA COLLEZIONE */
-    .promo-banner {
-      background: linear-gradient(135deg, #271a0c 0%, #141210 100%);
-      border: 1px solid rgba(249, 115, 22, 0.25);
-      border-radius: 22px;
-      padding: 24px 20px;
-      margin-bottom: 40px;
-    }
-
-    .eyebrow-gold {
-      font-size: 0.7rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #d99b4e;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .promo-banner h2 {
-      font-size: 1.75rem;
-      font-weight: 800;
-      margin-bottom: 18px;
-      letter-spacing: -0.02em;
-    }
-
-    .promo-banner h2 span { color: var(--orange); }
-
-    .btn-gradient {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: linear-gradient(90deg, #facc15 0%, #f97316 100%);
-      color: #090b10;
-      font-weight: 700;
-      font-size: 0.9rem;
-      padding: 12px 20px;
-      border-radius: 999px;
-      text-decoration: none;
-      border: none;
-      cursor: pointer;
-    }
-
-    /* INTESTAZIONI SEZIONE */
-    .section-tag {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.72rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--orange);
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
-
-    .section-tag span.num { color: var(--text-muted); }
-    .section-tag::before {
-      content: "";
-      display: none;
-    }
-    .section-line {
-      width: 24px;
-      height: 1px;
-      background: rgba(249, 115, 22, 0.5);
-    }
-
-    h1.section-title {
-      font-size: 2rem;
-      line-height: 1.15;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      margin-bottom: 24px;
-    }
-
-    .text-blue { color: var(--blue-bright); }
-    .text-orange { color: var(--orange); }
-    .text-outline {
-      color: transparent;
-      -webkit-text-stroke: 1px rgba(255, 255, 255, 0.75);
-    }
-
-    /* SEZIONE 01: VETRINA */
-    .filter-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 24px;
-    }
-
-    .pill {
-      background: transparent;
-      border: 1px solid var(--border-subtle);
-      color: var(--text-muted);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .pill.active {
-      background: var(--orange);
-      border-color: var(--orange);
-      color: #090b10;
-      font-weight: 700;
-    }
-
-    .gallery-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      margin-bottom: 56px;
-    }
-
-    .gallery-card {
-      position: relative;
-      border-radius: 22px;
-      overflow: hidden;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      height: 310px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 16px;
-    }
-
-    .gallery-card img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: 0;
-      filter: brightness(0.8);
-      transition: transform 0.4s ease;
-    }
-
-    .gallery-card:hover img { transform: scale(1.04); }
-
-    .gallery-card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(9,11,16,0.92) 0%, rgba(9,11,16,0.1) 50%, rgba(9,11,16,0.4) 100%);
-      z-index: 1;
-    }
-
-    .card-badge {
-      position: relative;
-      z-index: 2;
-      align-self: flex-start;
-      background: rgba(9, 11, 16, 0.7);
-      backdrop-filter: blur(6px);
-      border: 1px solid var(--border-subtle);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #d1d5db;
-    }
-
-    .card-footer {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .card-footer h3 {
-      font-size: 1.15rem;
-      font-weight: 700;
-    }
-
-    .arrow-circle {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: #ffffff;
-      color: #090b10;
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    /* SEZIONE 03: IL PROCESSO */
-    .process-list {
-      margin-bottom: 56px;
-    }
-
-    .process-item {
-      display: flex;
-      gap: 20px;
-      padding: 24px 0;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .process-num {
-      font-size: 2.2rem;
-      font-weight: 800;
-      line-height: 1;
-      color: var(--blue-bright);
-      min-width: 48px;
-    }
-
-    .process-item:nth-child(2) .process-num { color: var(--orange); }
-
-    .process-content h3 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .process-content p {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    /* SEZIONE 04: CONFIGURATORE */
-    .upload-box {
-      border: 1.5px dashed rgba(255, 255, 255, 0.18);
-      background: var(--bg-card);
-      border-radius: 20px;
-      padding: 36px 20px;
-      text-align: center;
-      cursor: pointer;
-      margin-bottom: 26px;
-      transition: 0.2s;
-    }
-
-    .upload-box:hover { border-color: var(--blue-bright); }
-
-    .upload-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: var(--blue);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      margin: 0 auto 14px;
-      font-size: 1.2rem;
-    }
-
-    .upload-box h4 {
-      font-size: 1.05rem;
-      margin-bottom: 4px;
-    }
-
-    .upload-box p {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    .config-label {
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      font-weight: 600;
-      margin: 22px 0 10px;
-      display: block;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .stack-1 {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .option-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 16px;
-      cursor: pointer;
-      transition: 0.2s;
-      text-align: left;
-    }
-
-    .option-card.selected {
-      background: var(--orange-bg);
-      border-color: var(--orange);
-    }
-
-    .option-card h4 {
-      font-size: 0.98rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .option-card p {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    textarea.extra-notes {
-      width: 100%;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 14px 16px;
-      color: #fff;
-      font-size: 0.88rem;
-      margin-top: 14px;
-      resize: vertical;
-      min-height: 76px;
-    }
-
-    textarea.extra-notes:focus {
-      outline: none;
-      border-color: var(--orange);
-    }
-
-    /* SPEDIZIONE TOGGLE */
-    .shipping-toggle {
-      display: inline-flex;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 999px;
-      padding: 4px;
-      margin-bottom: 10px;
-    }
-
-    .ship-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 8px 20px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    .ship-btn.active {
-      background: #ffffff;
-      color: #090b10;
-    }
-
-    .shipping-note {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-bottom: 24px;
-    }
-
-    /* CARD RIEPILOGO BLU */
-    .summary-card {
-      background: linear-gradient(160deg, #2563eb 0%, #1d4ed8 100%);
-      border-radius: 24px;
-      padding: 26px 22px;
-      margin-bottom: 40px;
-      box-shadow: 0 20px 40px rgba(37, 99, 235, 0.25);
-    }
-
-    .summary-tag {
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.8);
-      font-weight: 600;
-    }
-
-    .summary-price {
-      font-size: 3rem;
-      font-weight: 800;
-      line-height: 1.1;
-      margin: 6px 0 18px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      margin-bottom: 10px;
-      color: rgba(255, 255, 255, 0.92);
-    }
-
-    .cta-order {
-      width: 100%;
-      background: var(--orange);
-      color: #090b10;
-      border: none;
-      border-radius: 999px;
-      padding: 16px;
-      font-size: 1rem;
-      font-weight: 700;
-      margin-top: 16px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.15s;
-    }
-
-    .cta-order:hover { transform: scale(1.01); }
-
-    .no-payment-note {
-      font-size: 0.76rem;
-      color: rgba(255, 255, 255, 0.85);
-      margin-top: 14px;
-      display: flex;
-      gap: 8px;
-      line-height: 1.4;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0f1115; color: #f3f4f6; display: flex; flex-direction: column; min-height: 100vh; }
+    header { padding: 18px 20px; background: #161920; border-bottom: 1px solid #262b36; text-align: center; }
+    header h1 { font-size: 1.3rem; letter-spacing: 0.5px; }
+    header p { font-size: 0.85rem; color: #9ca3af; margin-top: 4px; }
+
+    .container { max-width: 720px; width: 100%; margin: 0 auto; padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+
+    .upload-card { background: #161920; border: 1px dashed #3b4252; border-radius: 12px; padding: 16px; text-align: center; }
+    .upload-card input { display: none; }
+    .upload-btn { display: inline-block; background: #2563eb; color: #fff; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    .preview-box { margin-top: 12px; display: none; flex-direction: column; align-items: center; gap: 8px; }
+    .preview-box img { max-height: 180px; border-radius: 10px; border: 1px solid #2e3440; object-fit: contain; }
+    .preview-label { font-size: 0.8rem; color: #10b981; }
+
+    .chat-box { background: #161920; border: 1px solid #262b36; border-radius: 12px; flex: 1; min-height: 320px; max-height: 55vh; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 0.92rem; line-height: 1.45; white-space: pre-wrap; }
+    .msg.bot { background: #1f2430; align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg.user { background: #2563eb; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .msg img.draft { width: 100%; max-width: 280px; border-radius: 10px; margin-top: 8px; display: block; border: 1px solid #374151; }
+
+    .controls { display: flex; flex-direction: column; gap: 8px; }
+    .options-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #d1d5db; }
+    .input-row { display: flex; gap: 8px; }
+    .input-row input[type="text"] { flex: 1; background: #161920; border: 1px solid #2e3440; color: #fff; padding: 12px; border-radius: 10px; font-size: 0.95rem; outline: none; }
+    .input-row button { background: #10b981; color: #06281e; border: none; padding: 0 18px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+    .input-row button:disabled { opacity: 0.5; cursor: not-allowed; }
   </style>
 </head>
 <body>
-
-<div class="container">
-  <!-- NAVBAR -->
   <header>
-    <div class="logo">
-      <div class="logo-icon">
-        <span></span><span></span><span></span>
-      </div>
-      <div>Sculpto<span class="accent">3D</span></div>
-    </div>
-    <div class="nav-actions">
-      <div class="lang-switch">
-        <button class="lang-btn active" onclick="setLang('it', this)">IT</button>
-        <button class="lang-btn" onclick="setLang('en', this)">EN</button>
-      </div>
-      <button class="menu-btn" onclick="document.getElementById('configuratore').scrollIntoView({behavior:'smooth'})">☰</button>
-    </div>
+    <h1>Sculpto3D Studio</h1>
+    <p>Carica una foto e personalizza la tua statuetta con l'assistente AI</p>
   </header>
 
-  <!-- BANNER COLLEZIONE -->
-  <section class="promo-banner">
-    <div class="eyebrow-gold" data-it="NUOVA COLLEZIONE IN ARRIVO" data-en="NEW COLLECTION COMING SOON">NUOVA COLLEZIONE IN ARRIVO</div>
-    <h2>Icone <span>Napoletane</span></h2>
-    <a href="#configuratore" class="btn-gradient">Scopri e mettiti in lista ↗</a>
-  </section>
-
-  <!-- SEZIONE 01: LA VETRINA -->
-  <section>
-    <div class="section-tag">
-      <span class="num">01</span>
-      <span class="section-line"></span>
-      <span>LA VETRINA</span>
-    </div>
-    <h1 class="section-title">Pezzi unici, già nati <span class="text-blue">nel nostro laboratorio.</span></h1>
-
-    <div class="filter-pills">
-      <button class="pill active" onclick="filterGallery('all', this)">Tutti</button>
-      <button class="pill" onclick="filterGallery('collezione', this)">Collezione</button>
-      <button class="pill" onclick="filterGallery('artisti', this)">Artisti</button>
-      <button class="pill" onclick="filterGallery('personaggi', this)">Personaggi</button>
-      <button class="pill" onclick="filterGallery('personalizzate', this)">Personalizzate</button>
-      <button class="pill" onclick="filterGallery('pet', this)">Pet</button>
-    </div>
-
-    <div class="gallery-grid" id="gallery">
-      <article class="gallery-card" data-cat="personalizzate">
-        <span class="card-badge">PERSONALIZZATE</span>
-        <img src="https://images.unsplash.com/photo-1608889476561-6242cfdbf622?auto=format&fit=crop&w=800&q=80" alt="Tu e la tua star">
-        <div class="card-footer">
-          <h3>Tu e la tua star</h3>
-          <a href="#configuratore" class="arrow-circle">↗</a>
-        </div>
-      </article>
-
-      <article class="gallery-card" data-cat="artisti">
-        <span class="card-badge">ARTISTI</span>
-        <img src="https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=800&q=80" alt="Achille Lauro">
-        <div class="card-footer">
-          <h3>Achille Lauro</h3>
-          <a href="#configuratore" class="arrow-circle">↗</a>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <!-- SEZIONE 03: IL PROCESSO -->
-  <section>
-    <div class="section-tag">
-      <span class="num">03</span>
-      <span class="section-line"></span>
-      <span>IL PROCESSO</span>
-    </div>
-    <h1 class="section-title">Dalla foto <span class="text-outline">alla mensola</span> in quattro passi.</h1>
-
-    <div class="process-list">
-      <div class="process-item">
-        <div class="process-num">01</div>
-        <div class="process-content">
-          <h3>Inviaci la foto</h3>
-          <p>Una foto nitida, frontale e ben illuminata è il punto di partenza ideale.</p>
-        </div>
-      </div>
-      <div class="process-item">
-        <div class="process-num">02</div>
-        <div class="process-content">
-          <h3>Anteprima e bozza</h3>
-          <p>Con l'anteprima AI vedi subito l'idea, poi definiamo insieme stile, posa e dimensioni.</p>
-        </div>
-      </div>
-      <div class="process-item">
-        <div class="process-num">03</div>
-        <div class="process-content">
-          <h3>Modellazione e stampa</h3>
-          <p>Il modello viene scolpito in digitale e stampato in 3D, strato dopo strato.</p>
-        </div>
-      </div>
-      <div class="process-item">
-        <div class="process-num">04</div>
-        <div class="process-content">
-          <h3>Rifinitura e consegna</h3>
-          <p>Rifiniture finali, imballaggio curato e spedizione direttamente a casa tua.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SEZIONE 04: CONFIGURATORE -->
-  <section id="configuratore">
-    <div class="section-tag">
-      <span class="num">04</span>
-      <span class="section-line"></span>
-      <span>ORDINA</span>
-    </div>
-    <h1 class="section-title">Configura <span class="text-orange">la tua statuetta.</span></h1>
-
-    <!-- UPLOAD FOTO -->
-    <label class="upload-box" for="photoInput">
-      <input type="file" id="photoInput" accept="image/*" hidden onchange="handleFile(this)">
-      <div class="upload-icon">↑</div>
-      <h4 id="uploadTitle">Trascina qui la tua foto</h4>
-      <p id="uploadSub">oppure tocca per scegliere · JPG, PNG, WEBP</p>
-    </label>
-
-    <!-- MODELLO -->
-    <span class="config-label">MODELLO</span>
-    <div class="grid-2" id="modelGroup">
-      <div class="option-card selected" data-name="Singola" data-price="35" onclick="selectOption('model', this)">
-        <h4>Singola</h4>
-        <p>35 € · 1 persona</p>
-      </div>
-      <div class="option-card" data-name="Coppia" data-price="60" onclick="selectOption('model', this)">
-        <h4>Coppia</h4>
-        <p>60 € · 2 persone</p>
-      </div>
-      <div class="option-card" data-name="Funko Pet" data-price="25" onclick="selectOption('model', this)">
-        <h4>Funko Pet</h4>
-        <p>25 € · il tuo animale</p>
-      </div>
-      <div class="option-card" data-name="Gruppo / altro" data-price="0" onclick="selectOption('model', this)">
-        <h4>Gruppo / altro</h4>
-        <p>su preventivo</p>
+  <div class="container">
+    <div class="upload-card">
+      <label for="photoInput" class="upload-btn">📸 Allega Foto della Statuetta</label>
+      <input type="file" id="photoInput" accept="image/*" />
+      <div class="preview-box" id="previewBox">
+        <img id="photoPreview" src="" alt="Anteprima foto" />
+        <span class="preview-label">Foto caricata! Ora scrivi in chat cosa vuoi creare o modificare.</span>
       </div>
     </div>
 
-    <!-- CONFEZIONE -->
-    <span class="config-label">CONFEZIONE</span>
-    <div class="grid-2" id="boxGroup">
-      <div class="option-card selected" data-name="Box in carta" data-price="0" onclick="selectOption('box', this)">
-        <h4>Box in carta</h4>
-        <p>Inclusa</p>
-      </div>
-      <div class="option-card" data-name="Box in legno inciso" data-price="15" onclick="selectOption('box', this)">
-        <h4>Box in legno inciso</h4>
-        <p>+15 €</p>
-      </div>
+    <div class="chat-box" id="chatBox">
+      <div class="msg bot">Ciao! Carica qui sopra una foto di riferimento per la tua statuetta, poi scrivimi come la vuoi personalizzare (es. "Fai una bozza con la maglia rossa e base nera").</div>
     </div>
 
-    <!-- STILE -->
-    <span class="config-label">STILE DELLA STATUETTA</span>
-    <div class="stack-1" id="styleGroup">
-      <div class="option-card" data-name="Realistico" onclick="selectOption('style', this)">
-        <h4>Realistico</h4>
-        <p>Dipinto, proporzioni naturali</p>
-      </div>
-      <div class="option-card" data-name="Mini Chibi" onclick="selectOption('style', this)">
-        <h4>Mini Chibi</h4>
-        <p>Testa grande, look simpatico</p>
-      </div>
-      <div class="option-card selected" data-name="Funko Pop" onclick="selectOption('style', this)">
-        <h4>Funko Pop</h4>
-        <p>Testa quadrata, occhi da vinile</p>
+    <div class="controls">
+      <label class="options-row">
+        <input type="checkbox" id="visualDraftToggle" checked />
+        Genera anche l'immagine della bozza 3D (richiede ~10 sec)
+      </label>
+      <div class="input-row">
+        <input type="text" id="userInput" placeholder="Es. Cambia il colore della maglia in blu..." />
+        <button id="sendBtn">Invia</button>
       </div>
     </div>
+  </div>
 
-    <textarea class="extra-notes" id="extraNotes" placeholder="Dettagli extra (facoltativo): es. con la maglia della mia squadra, in posa da supereroe..."></textarea>
+  <script>
+    const photoInput = document.getElementById("photoInput");
+    const previewBox = document.getElementById("previewBox");
+    const photoPreview = document.getElementById("photoPreview");
+    const chatBox = document.getElementById("chatBox");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const visualDraftToggle = document.getElementById("visualDraftToggle");
 
-    <!-- SPEDIZIONE -->
-    <span class="config-label">SPEDIZIONE</span>
-    <div class="shipping-toggle">
-      <button class="ship-btn active" onclick="setShipping('Italia', this)">Italia</button>
-      <button class="ship-btn" onclick="setShipping('Estero', this)">Estero</button>
-    </div>
-    <p class="shipping-note">Spedizione gratuita in Italia sopra i 60 €</p>
+    let imageBase64 = null;
+    let chatHistory = [];
 
-    <!-- RIEPILOGO -->
-    <div class="summary-card">
-      <div class="summary-tag">STIMA</div>
-      <div class="summary-price" id="totalPrice">42 €</div>
+    // Ridimensiona l'immagine lato client per evitare limiti di peso su Vercel
+    photoInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
 
-      <div class="summary-row">
-        <span id="summaryModelStyle">Singola · Funko Pop</span>
-        <span id="summaryModelPrice">35 €</span>
-      </div>
-      <div class="summary-row">
-        <span id="summaryBoxName">Box in carta</span>
-        <span id="summaryBoxPrice">Inclusa</span>
-      </div>
-      <div class="summary-row">
-        <span id="summaryShipName">Spedizione · Italia</span>
-        <span id="summaryShipPrice">7 €</span>
-      </div>
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxDim = 900;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          imageBase64 = canvas.toDataURL("image/jpeg", 0.82);
 
-      <button class="cta-order" onclick="sendOrder()">➤ Richiedi questa statuetta</button>
-
-      <div class="no-payment-note">
-        <span>💬</span>
-        <span>Nessun pagamento sul sito: ti contattiamo noi e il pagamento si concorda direttamente insieme.</span>
-      </div>
-    </div>
-  </section>
-</div>
-
-<script>
-  const state = {
-    modelName: 'Singola',
-    modelPrice: 35,
-    boxName: 'Box in carta',
-    boxPrice: 0,
-    styleName: 'Funko Pop',
-    shipping: 'Italia'
-  };
-
-  function selectOption(group, el) {
-    const parent = el.parentElement;
-    parent.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
-    el.classList.add('selected');
-
-    if (group === 'model') {
-      state.modelName = el.dataset.name;
-      state.modelPrice = Number(el.dataset.price);
-    } else if (group === 'box') {
-      state.boxName = el.dataset.name;
-      state.boxPrice = Number(el.dataset.price);
-    } else if (group === 'style') {
-      state.styleName = el.dataset.name;
-    }
-    updateSummary();
-  }
-
-  function setShipping(dest, btn) {
-    document.querySelectorAll('.ship-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    state.shipping = dest;
-    updateSummary();
-  }
-
-  function updateSummary() {
-    const totalEl = document.getElementById('totalPrice');
-    const modelStyleEl = document.getElementById('summaryModelStyle');
-    const modelPriceEl = document.getElementById('summaryModelPrice');
-    const boxNameEl = document.getElementById('summaryBoxName');
-    const boxPriceEl = document.getElementById('summaryBoxPrice');
-    const shipNameEl = document.getElementById('summaryShipName');
-    const shipPriceEl = document.getElementById('summaryShipPrice');
-
-    modelStyleEl.textContent = `${state.modelName} · ${state.styleName}`;
-    boxNameEl.textContent = state.boxName;
-    boxPriceEl.textContent = state.boxPrice === 0 ? 'Inclusa' : `+${state.boxPrice} €`;
-    shipNameEl.textContent = `Spedizione · ${state.shipping}`;
-
-    if (state.modelPrice === 0) {
-      totalEl.textContent = 'Su preventivo';
-      modelPriceEl.textContent = 'Su preventivo';
-      shipPriceEl.textContent = '-';
-      return;
-    }
-
-    const subtotal = state.modelPrice + state.boxPrice;
-    let shipCost = 0;
-    if (state.shipping === 'Italia') {
-      shipCost = subtotal >= 60 ? 0 : 7;
-    } else {
-      shipCost = 15;
-    }
-
-    modelPriceEl.textContent = `${state.modelPrice} €`;
-    shipPriceEl.textContent = shipCost === 0 ? 'Gratuita' : `${shipCost} €`;
-    totalEl.textContent = `${subtotal + shipCost} €`;
-  }
-
-  function filterGallery(category, btn) {
-    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.querySelectorAll('.gallery-card').forEach(card => {
-      card.style.display = (category === 'all' || card.dataset.cat === category) ? 'flex' : 'none';
+          photoPreview.src = imageBase64;
+          previewBox.style.display = "flex";
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
     });
-  }
 
-  function handleFile(input) {
-    if (input.files && input.files[0]) {
-      document.getElementById('uploadTitle').textContent = `Foto caricata: ${input.files[0].name}`;
-      document.getElementById('uploadSub').textContent = 'Tocca per cambiare immagine';
+    function appendMessage(text, sender, draftUrl = null) {
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      if (draftUrl) {
+        const img = document.createElement("img");
+        img.src = draftUrl;
+        img.className = "draft";
+        img.alt = "Bozza Statuetta 3D";
+        div.appendChild(img);
+      }
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
     }
-  }
 
-  function setLang(lang, btn) {
-    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.querySelectorAll('[data-it]').forEach(el => {
-      el.textContent = el.dataset[lang];
+    async function sendMessage() {
+      const text = userInput.value.trim();
+      if (!text && !imageBase64) return;
+
+      const messageText = text || "Analizza questa foto per creare una bozza della statuetta.";
+      appendMessage(messageText, "user");
+      chatHistory.push({ role: "user", content: messageText });
+      userInput.value = "";
+      sendBtn.disabled = true;
+
+      const loadingMsg = appendMessage("Sto elaborando la tua statuetta...", "bot");
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: chatHistory,
+            imageBase64,
+            generateVisualDraft: visualDraftToggle.checked,
+          }),
+        });
+
+        const data = await res.json();
+        loadingMsg.remove();
+
+        if (!res.ok) {
+          appendMessage("Errore: " + (data.error || "Impossibile rispondere."), "bot");
+        } else {
+          appendMessage(data.reply, "bot", data.draftImageUrl);
+          chatHistory.push({ role: "assistant", content: data.reply });
+        }
+      } catch (err) {
+        loadingMsg.remove();
+        appendMessage("Errore di rete durante la richiesta.", "bot");
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    userInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendMessage();
     });
-  }
-
-  function sendOrder() {
-    const notes = document.getElementById('extraNotes').value;
-    const total = document.getElementById('totalPrice').textContent;
-    const msg = `Ciao Sculpto3D! Vorrei richiedere una statuetta:\n- Modello: ${state.modelName}\n- Stile: ${state.styleName}\n- Confezione: ${state.boxName}\n- Spedizione: ${state.shipping}\n- Stima: ${total}\n- Note: ${notes || 'Nessuna'}`;
-    // Puoi sostituire il numero qui sotto con il tuo numero WhatsApp reale
-    const whatsappUrl = `https://wa.me/393926504059?text=${encodeURIComponent(msg)}`;
-    window.open(whatsappUrl, '_blank');
-  }
-</script>
-
+  </script>
 </body>
 </html>
