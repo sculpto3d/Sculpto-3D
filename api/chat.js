@@ -3,7 +3,7 @@ import OpenAI from "openai";
 export const config = {
   api: {
     bodyParser: {
-      sizeLimit: "8mb",
+      sizeLimit: "10mb",
     },
   },
 };
@@ -29,13 +29,16 @@ export default async function handler(req, res) {
       (safeMessages.length > 0 ? safeMessages[safeMessages.length - 1].content : "") ||
       "Analizza questa foto per creare una bozza della statuetta.";
 
+    const hasValidImage =
+      typeof imageBase64 === "string" && imageBase64.startsWith("data:image/");
+
     const systemPrompt = `Sei l'assistente ufficiale di Sculpto3D per statuette 3D personalizzate in vinile stile Funko Pop classico (figura intera in piedi di fronte su base circolare, testa grande squadrata con angoli arrotondati, occhi neri tondi minimali, corpo compatto, capelli scolpiti).
-Rispondi in italiano in modo chiaro, amichevole e sintetico, confermando tutte le modifiche richieste (es. colore maglia, accessori, posa) e chiudendo con un breve riepilogo delle specifiche.`;
+Quando ricevi una foto, analizza con precisione i tratti visibili (acconciatura, occhiali, espressione, abbigliamento) e rispondi in italiano confermando le modifiche richieste dall'utente.`;
 
     const apiMessages = [{ role: "system", content: systemPrompt }];
 
     safeMessages.forEach((msg, idx) => {
-      if (idx === 0 && msg.role === "user" && imageBase64) {
+      if (idx === 0 && msg.role === "user" && hasValidImage) {
         apiMessages.push({
           role: "user",
           content: [
@@ -57,13 +60,13 @@ Rispondi in italiano in modo chiaro, amichevole e sintetico, confermando tutte l
       }
     });
 
-    // 1. Risposta chat testuale (sempre prioritaria)
+    // 1. Risposta chat testuale
     let reply = "";
     try {
       const completion = await openai.chat.completions.create({
         model: "gpt-4o-mini",
         messages: apiMessages,
-        max_tokens: 400,
+        max_tokens: 450,
       });
       reply = completion.choices?.[0]?.message?.content || "Modifica registrata.";
     } catch (chatErr) {
@@ -74,21 +77,27 @@ Rispondi in italiano in modo chiaro, amichevole e sintetico, confermando tutte l
       });
     }
 
-    // 2. Generazione bozza immagine (se spuntata)
+    // 2. Generazione bozza immagine con gpt-image-1
     let draftImageUrl = null;
     if (generateVisualDraft) {
       try {
-        const imgPrompt = `Studio catalog product photo of a single collectible vinyl figurine in classic Funko Pop style, full body standing front-facing on a round base, oversized rounded square head, classic black round eyes, compact small body, sculpted matte vinyl hair and outfit, clean light gray studio background. Requested customization: ${lastUserMessage}`;
+        const imgPrompt = `Studio catalog product photo of a single collectible vinyl figurine in classic Funko Pop style, full body standing front-facing on a round base, oversized rounded square head, classic black round eyes, compact small body, sculpted matte vinyl hair and outfit, clean light gray studio background. Details & customization: ${lastUserMessage}`;
 
         const imgRes = await openai.images.generate({
-          model: "dall-e-3",
+          model: "gpt-image-1",
           prompt: imgPrompt,
           size: "1024x1024",
-          quality: "standard",
-          n: 1,
         });
 
-        draftImageUrl = imgRes.data?.[0]?.url || null;
+        const b64 = imgRes.data?.[0]?.b64_json;
+        const url = imgRes.data?.[0]?.url;
+        if (b64) {
+          draftImageUrl = `data:image/png;base64,${b64}`;
+        } else if (url) {
+          draftImageUrl = url;
+        } else {
+          reply += "\n\n⚠️ Immagine non restituita dal modello.";
+        }
       } catch (imgErr) {
         const imgStatus = imgErr?.status || imgErr?.statusCode || "";
         const imgMsg = imgErr?.error?.message || imgErr?.message || String(imgErr);
