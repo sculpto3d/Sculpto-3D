@@ -157,7 +157,7 @@
       -webkit-text-stroke: 1px rgba(255, 255, 255, 0.75);
     }
 
-    /* SEZIONE 01: VETRINA A SCORRIMENTO AUTOMATICO SENZA TITOLI */
+    /* SEZIONE 01: VETRINA A SCORRIMENTO AUTOMATICO RANDOM SENZA TITOLI */
     .auto-showcase {
       position: relative;
       overflow: hidden;
@@ -170,7 +170,7 @@
       display: flex;
       gap: 14px;
       width: max-content;
-      animation: autoScrollWorks 28s linear infinite;
+      animation: autoScrollWorks var(--scroll-duration, 28s) linear infinite;
     }
 
     .auto-showcase:hover .auto-showcase-track,
@@ -711,7 +711,7 @@
     </div>
   </header>
 
-  <!-- SEZIONE 01: LA VETRINA A SCORRIMENTO AUTOMATICO SENZA TITOLI -->
+  <!-- SEZIONE 01: LA VETRINA A SCORRIMENTO AUTOMATICO RANDOM SENZA TITOLI -->
   <section id="vetrina">
     <div class="section-tag">
       <span class="num">01</span>
@@ -721,23 +721,7 @@
     <h1 class="section-title">Pezzi unici, già nati <span class="text-blue">nel nostro laboratorio.</span></h1>
 
     <div class="auto-showcase" id="showcaseSlider">
-      <div class="auto-showcase-track">
-        <!-- Set 1 -->
-        <div class="showcase-slide"><img src="./assets/lavoro-1.png" alt="" /></div>
-        <div class="showcase-slide"><img src="./assets/lavoro-2.png" alt="" /></div>
-        <div class="showcase-slide"><img src="./assets/lavoro-3.png" alt="" /></div>
-        <div class="showcase-slide"><img src="./assets/lavoro-4.png" alt="" /></div>
-        <div class="showcase-slide"><img src="./assets/lavoro-5.png" alt="" /></div>
-        <div class="showcase-slide"><img src="./assets/lavoro-6.png" alt="" /></div>
-
-        <!-- Set 2 duplicato per scorrimento infinito fluido -->
-        <div class="showcase-slide"><img src="./assets/lavoro-1.png" alt="" /></div>
-        <div class="showcase-slide"><img src="./assets/lavoro-2.png" alt="" /></div>
-        <div class="showcase-slide"><img src="./assets/lavoro-3.png" alt="" /></div>
-        <div class="showcase-slide"><img src="./assets/lavoro-4.png" alt="" /></div>
-        <div class="showcase-slide"><img src="./assets/lavoro-5.png" alt="" /></div>
-        <div class="showcase-slide"><img src="./assets/lavoro-6.png" alt="" /></div>
-      </div>
+      <div class="auto-showcase-track" id="showcaseTrack"></div>
     </div>
   </section>
 
@@ -928,6 +912,38 @@
 </div>
 
 <script>
+  // Carica tutte le foto dei lavori nella cartella assets/lavori/ e aggiungile qui sotto
+  const WORKS_IMAGES = [
+    "./assets/lavori/lavoro-1.png",
+    "./assets/lavori/lavoro-2.png",
+    "./assets/lavori/lavoro-3.png",
+    "./assets/lavori/lavoro-4.png",
+    "./assets/lavori/lavoro-5.png",
+    "./assets/lavori/lavoro-6.png"
+  ];
+
+  function shuffleArray(items) {
+    const arr = [...items];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function renderRandomShowcase() {
+    const track = document.getElementById("showcaseTrack");
+    if (!track || WORKS_IMAGES.length === 0) return;
+
+    const randomized = shuffleArray(WORKS_IMAGES);
+    const loopItems = [...randomized, ...randomized];
+
+    track.style.setProperty("--scroll-duration", `${Math.max(18, randomized.length * 4.5)}s`);
+    track.innerHTML = loopItems
+      .map((src) => `<div class="showcase-slide"><img src="${src}" alt="" loading="lazy" /></div>`)
+      .join("");
+  }
+
   const MAX_DRAFTS = 3;
   const LEGACY_STORAGE_KEY = "sculpto3d_draft_state_v1";
   const PHONE_NUMBER = "393926504059";
@@ -1365,6 +1381,7 @@
     if (e.key === "Enter") sendMessage();
   });
 
+  renderRandomShowcase();
   renderConfirmedDraftUI();
   updateQuotaUI();
   updateSummary();
