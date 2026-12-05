@@ -430,7 +430,6 @@
     }
 
     .draft-wrap {
-      margin-top: 10px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -1087,9 +1086,8 @@
   function appendMessage(text, sender, draftUrl = null) {
     const div = document.createElement("div");
     div.className = `msg ${sender}`;
-    div.textContent = text;
 
-    if (draftUrl) {
+    if (sender === "bot" && draftUrl) {
       const wrap = document.createElement("div");
       wrap.className = "draft-wrap";
 
@@ -1107,6 +1105,8 @@
       wrap.appendChild(img);
       wrap.appendChild(dl);
       div.appendChild(wrap);
+    } else {
+      div.textContent = text;
     }
 
     chatBox.appendChild(div);
