@@ -3,7 +3,7 @@ import OpenAI from "openai";
 export const config = {
   api: {
     bodyParser: {
-      sizeLimit: "10mb",
+      sizeLimit: "6mb",
     },
   },
 };
@@ -23,17 +23,15 @@ export default async function handler(req, res) {
   const openai = new OpenAI({ apiKey });
 
   try {
-    const { messages, imageBase64, generateVisualDraft } = req.body || {};
+    const { messages, imageBase64 } = req.body || {};
     const safeMessages = Array.isArray(messages) ? messages : [];
-    const lastUserMessage =
-      (safeMessages.length > 0 ? safeMessages[safeMessages.length - 1].content : "") ||
-      "Analizza questa foto per creare una bozza della statuetta.";
-
     const hasValidImage =
       typeof imageBase64 === "string" && imageBase64.startsWith("data:image/");
 
-    const systemPrompt = `Sei l'assistente ufficiale di Sculpto3D per statuette 3D personalizzate in vinile stile Funko Pop classico (figura intera in piedi di fronte su base circolare, testa grande squadrata con angoli arrotondati, occhi neri tondi minimali, corpo compatto, capelli scolpiti).
-Quando ricevi una foto, analizza con precisione i tratti visibili (acconciatura, occhiali, espressione, abbigliamento) e rispondi in italiano confermando le modifiche richieste dall'utente.`;
+    const systemPrompt = `Sei l'assistente ufficiale di Sculpto3D per statuette in vinile stile Funko Pop classico (figura intera in piedi e di fronte su base circolare, testa grande squadrata con angoli arrotondati, occhi neri tondi minimali, corpo compatto, capelli scolpiti).
+Analizza la foto quando presente, conferma in modo chiaro e conciso in italiano le modifiche richieste (colori, abiti, accessori, posa, base) e chiudi con:
+1) un breve riepilogo delle specifiche aggiornate;
+2) un prompt in inglese pronto da copiare per generare l'immagine.`;
 
     const apiMessages = [{ role: "system", content: systemPrompt }];
 
@@ -44,7 +42,7 @@ Quando ricevi una foto, analizza con precisione i tratti visibili (acconciatura,
           content: [
             {
               type: "text",
-              text: msg.content || "Analizza questa foto per la statuetta.",
+              text: msg.content || "Analizza questa foto per creare la bozza della statuetta.",
             },
             {
               type: "image_url",
@@ -53,62 +51,37 @@ Quando ricevi una foto, analizza con precisione i tratti visibili (acconciatura,
           ],
         });
       } else if (msg?.role && msg?.content) {
-        apiMessages.push({
-          role: msg.role,
-          content: msg.content,
-        });
+        apiMessages.push({ role: msg.role, content: msg.content });
       }
     });
 
-    // 1. Risposta chat testuale
+    const lowCostModels = ["gpt-6-luna", "gpt-6.1-terra", "gpt-4o-mini"];
     let reply = "";
-    try {
-      const completion = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
-        messages: apiMessages,
-        max_tokens: 450,
-      });
-      reply = completion.choices?.[0]?.message?.content || "Modifica registrata.";
-    } catch (chatErr) {
-      const status = chatErr?.status || chatErr?.statusCode || 500;
-      const msg = chatErr?.error?.message || chatErr?.message || String(chatErr);
-      return res.status(500).json({
-        error: `Errore Chat [HTTP ${status}]: ${msg}`,
-      });
-    }
+    let lastErr = null;
 
-    // 2. Generazione bozza immagine con gpt-image-1
-    let draftImageUrl = null;
-    if (generateVisualDraft) {
+    for (const modelName of lowCostModels) {
       try {
-        const imgPrompt = `Studio catalog product photo of a single collectible vinyl figurine in classic Funko Pop style, full body standing front-facing on a round base, oversized rounded square head, classic black round eyes, compact small body, sculpted matte vinyl hair and outfit, clean light gray studio background. Details & customization: ${lastUserMessage}`;
-
-        const imgRes = await openai.images.generate({
-          model: "gpt-image-1",
-          prompt: imgPrompt,
-          size: "1024x1024",
+        const completion = await openai.chat.completions.create({
+          model: modelName,
+          messages: apiMessages,
+          max_tokens: 400,
         });
-
-        const b64 = imgRes.data?.[0]?.b64_json;
-        const url = imgRes.data?.[0]?.url;
-        if (b64) {
-          draftImageUrl = `data:image/png;base64,${b64}`;
-        } else if (url) {
-          draftImageUrl = url;
-        } else {
-          reply += "\n\n⚠️ Immagine non restituita dal modello.";
-        }
-      } catch (imgErr) {
-        const imgStatus = imgErr?.status || imgErr?.statusCode || "";
-        const imgMsg = imgErr?.error?.message || imgErr?.message || String(imgErr);
-        reply += `\n\n⚠️ Immagine non generata ${imgStatus ? `[HTTP ${imgStatus}]` : ""}: ${imgMsg}`;
+        reply = completion.choices?.[0]?.message?.content || "Modifica registrata.";
+        lastErr = null;
+        break;
+      } catch (err) {
+        lastErr = err;
       }
     }
 
-    return res.status(200).json({ reply, draftImageUrl });
+    if (lastErr) {
+      const status = lastErr?.status || lastErr?.statusCode || 500;
+      const detail = lastErr?.error?.message || lastErr?.message || String(lastErr);
+      return res.status(500).json({ error: `Errore Chat [HTTP ${status}]: ${detail}` });
+    }
+
+    return res.status(200).json({ reply, draftImageUrl: null });
   } catch (err) {
-    return res.status(500).json({
-      error: `Errore server: ${err?.message || String(err)}`,
-    });
+    return res.status(500).json({ error: `Errore server: ${err?.message || String(err)}` });
   }
 }
