@@ -1102,6 +1102,27 @@
       dl.className = "download-btn";
       dl.textContent = "⬇️ Scarica foto";
 
+      dl.addEventListener("click", async (e) => {
+        try {
+          const response = await fetch(draftUrl);
+          const blob = await response.blob();
+          const blobUrl = URL.createObjectURL(blob);
+
+          const tempLink = document.createElement("a");
+          tempLink.href = blobUrl;
+          tempLink.download = "bozza-statuetta-sculpto3d.png";
+          document.body.appendChild(tempLink);
+          tempLink.click();
+          tempLink.remove();
+
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+          e.preventDefault();
+        } catch (_) {
+          dl.target = "_blank";
+          dl.rel = "noopener noreferrer";
+        }
+      });
+
       wrap.appendChild(img);
       wrap.appendChild(dl);
       div.appendChild(wrap);
