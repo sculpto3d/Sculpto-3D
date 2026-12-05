@@ -16,6 +16,9 @@ function base64ToFile(dataUrl, filename = "reference.jpg") {
   return toFile(buffer, filename, { type: mimeType });
 }
 
+const FOUR_ANGLE_LAYOUT =
+  "Single cohesive 2x2 grid turnaround sheet on a clean light gray studio background showing the EXACT SAME figurine from 4 angles for a 360-degree view: top-left front view, top-right right side profile view, bottom-left back view, bottom-right left side profile view. Keep identical character likeness, hairstyle, facial hair, glasses, outfit, accessories, colors, proportions, and circular base across all 4 panels, with no text labels or watermarks.";
+
 function buildStyleScript(style, lastUserMessage, cleanReplySummary) {
   const normalized = (style || "funko_pop").toLowerCase();
 
@@ -23,8 +26,8 @@ function buildStyleScript(style, lastUserMessage, cleanReplySummary) {
     return {
       label: "Caricatura semirealistica",
       systemNote:
-        "Stile richiesto: caricatura semirealistica (tratti espressivi accentuati ma realistici, texture credibili, proporzioni leggermente stilizzate, base elegante).",
-      prompt: `Studio product render of a collectible 3D semi-realistic caricature figurine standing front-facing on a circular display base, expressive stylized facial proportions while keeping strong likeness, natural skin and fabric textures, clean light gray studio background. Keep likeness and details from the reference. User request: ${lastUserMessage}. Specs: ${cleanReplySummary}`,
+        "Stile richiesto: caricatura semirealistica (tratti espressivi accentuati ma realistici, texture credibili, proporzioni leggermente stilizzate, base elegante) presentata su layout a 4 angolazioni (fronte, lato destro, retro, lato sinistro) per una vista a 360°.",
+      prompt: `Studio product turnaround render of a collectible 3D semi-realistic caricature figurine standing on a circular display base, expressive stylized facial proportions while keeping strong likeness, natural skin and fabric textures. ${FOUR_ANGLE_LAYOUT} User request: ${lastUserMessage}. Specs: ${cleanReplySummary}`,
     };
   }
 
@@ -32,16 +35,16 @@ function buildStyleScript(style, lastUserMessage, cleanReplySummary) {
     return {
       label: "Funko Pet",
       systemNote:
-        "Stile richiesto: Funko Pet (statuetta in vinile stile Funko Pop dedicata a un animale domestico, testa grande, occhi tondi neri, corpo compatto su base circolare).",
-      prompt: `Studio catalog product photo of a single collectible vinyl pet figurine in classic Funko Pop style, full body standing or sitting front-facing on a circular base, oversized stylized head, classic black round eyes, compact vinyl body, sculpted fur and collar/accessories, clean light gray studio background. Keep pet likeness and details from the reference. User request: ${lastUserMessage}. Specs: ${cleanReplySummary}`,
+        "Stile richiesto: Funko Pet (statuetta in vinile stile Funko Pop dedicata a un animale domestico, testa grande, occhi tondi neri, corpo compatto su base circolare) presentata su layout a 4 angolazioni (fronte, lato destro, retro, lato sinistro) per una vista a 360°.",
+      prompt: `Studio catalog turnaround photo of a single collectible vinyl pet figurine in classic Funko Pop style on a circular base, oversized stylized head, classic black round eyes, compact vinyl body, sculpted fur and collar/accessories. ${FOUR_ANGLE_LAYOUT} User request: ${lastUserMessage}. Specs: ${cleanReplySummary}`,
     };
   }
 
   return {
     label: "Funko Pop",
     systemNote:
-      "Stile richiesto: Funko Pop classico (figura intera in piedi e di fronte su base circolare, testa grande squadrata con angoli arrotondati, occhi neri tondi minimali, corpo compatto, capelli scolpiti).",
-    prompt: `Studio catalog product photo of a single collectible vinyl figurine in classic Funko Pop style, full body standing front-facing on a circular base, oversized rounded square head, classic black round eyes, compact small body, sculpted matte vinyl hair and outfit, clean light gray studio background. Keep likeness, hair, glasses, and outfit from the reference. User request: ${lastUserMessage}. Specs: ${cleanReplySummary}`,
+      "Stile richiesto: Funko Pop classico (figura intera in piedi su base circolare, testa grande squadrata con angoli arrotondati, occhi neri tondi minimali, corpo compatto, capelli scolpiti) presentata su layout a 4 angolazioni (fronte, lato destro, retro, lato sinistro) per una vista a 360°.",
+    prompt: `Studio catalog turnaround photo of a single collectible vinyl figurine in classic Funko Pop style on a circular base, oversized rounded square head, classic black round eyes, compact small body, sculpted matte vinyl hair and outfit. ${FOUR_ANGLE_LAYOUT} User request: ${lastUserMessage}. Specs: ${cleanReplySummary}`,
   };
 }
 
