@@ -52,11 +52,11 @@
       position: sticky;
       top: 12px;
       z-index: 100;
-      background: rgba(16, 20, 31, 0.88);
+      background: rgba(16, 20, 31, 0.9);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
-      padding: 10px 14px;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -67,33 +67,17 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 800;
-      font-size: 1.1rem;
-      letter-spacing: -0.02em;
+      text-decoration: none;
     }
 
-    .logo-icon {
-      width: 30px;
-      height: 30px;
-      background: #131929;
+    .logo-img {
+      height: 38px;
+      width: auto;
+      max-width: 170px;
+      object-fit: contain;
       border-radius: 8px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 3px;
-      padding: 6px;
-    }
-
-    .logo-icon span {
-      height: 3px;
-      border-radius: 2px;
       display: block;
     }
-    .logo-icon span:nth-child(1) { width: 100%; background: #fff; }
-    .logo-icon span:nth-child(2) { width: 70%; background: var(--orange); }
-    .logo-icon span:nth-child(3) { width: 85%; background: var(--blue-bright); }
-
-    .logo span.accent { color: var(--orange); }
 
     .nav-actions {
       display: flex;
@@ -173,60 +157,50 @@
       -webkit-text-stroke: 1px rgba(255, 255, 255, 0.75);
     }
 
-    /* SEZIONE 01: VETRINA A SCORRIMENTO */
-    .scroll-showcase {
-      display: flex;
-      gap: 14px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-      padding-bottom: 10px;
+    /* SEZIONE 01: VETRINA A SCORRIMENTO AUTOMATICO SENZA TITOLI */
+    .auto-showcase {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
       margin-bottom: 56px;
-      scrollbar-width: none;
+      padding: 4px 0;
     }
 
-    .scroll-showcase::-webkit-scrollbar {
-      display: none;
+    .auto-showcase-track {
+      display: flex;
+      gap: 14px;
+      width: max-content;
+      animation: autoScrollWorks 28s linear infinite;
+    }
+
+    .auto-showcase:hover .auto-showcase-track,
+    .auto-showcase:active .auto-showcase-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes autoScrollWorks {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
     }
 
     .showcase-slide {
-      position: relative;
-      flex: 0 0 82%;
+      flex: 0 0 250px;
       height: 290px;
       border-radius: 22px;
       overflow: hidden;
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      scroll-snap-align: start;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 18px;
     }
 
     .showcase-slide img {
-      position: absolute;
-      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      z-index: 0;
-      filter: brightness(0.82);
-    }
-
-    .showcase-slide::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(9, 11, 16, 0.9) 0%, rgba(9, 11, 16, 0.12) 60%, rgba(9, 11, 16, 0.25) 100%);
-      z-index: 1;
-    }
-
-    .showcase-caption {
-      position: relative;
-      z-index: 2;
-      font-size: 1.05rem;
-      font-weight: 700;
+      display: block;
     }
 
     /* IL PROCESSO */
@@ -723,14 +697,11 @@
 <body>
 
 <div class="container">
-  <!-- NAVBAR -->
+  <!-- NAVBAR CON LOGO -->
   <header>
-    <div class="logo">
-      <div class="logo-icon">
-        <span></span><span></span><span></span>
-      </div>
-      <div>Sculpto<span class="accent">3D</span></div>
-    </div>
+    <a href="#" class="logo" aria-label="Sculpto3D">
+      <img src="./assets/logo.jpg" alt="Sculpto3D Logo" class="logo-img" />
+    </a>
     <div class="nav-actions">
       <div class="lang-switch">
         <button class="lang-btn active" onclick="setLang('it', this)">IT</button>
@@ -740,7 +711,7 @@
     </div>
   </header>
 
-  <!-- SEZIONE 01: LA VETRINA A SCORRIMENTO -->
+  <!-- SEZIONE 01: LA VETRINA A SCORRIMENTO AUTOMATICO SENZA TITOLI -->
   <section id="vetrina">
     <div class="section-tag">
       <span class="num">01</span>
@@ -749,22 +720,24 @@
     </div>
     <h1 class="section-title">Pezzi unici, già nati <span class="text-blue">nel nostro laboratorio.</span></h1>
 
-    <!-- Per aggiungere nuove foto in seguito, duplica un blocco <article class="showcase-slide"> qui dentro -->
-    <div class="scroll-showcase" id="showcaseSlider">
-      <article class="showcase-slide">
-        <img src="https://images.unsplash.com/photo-1608889476561-6242cfdbf622?auto=format&fit=crop&w=800&q=80" alt="Lavoro 1">
-        <div class="showcase-caption">Lavoro 01</div>
-      </article>
+    <div class="auto-showcase" id="showcaseSlider">
+      <div class="auto-showcase-track">
+        <!-- Set 1 -->
+        <div class="showcase-slide"><img src="./assets/lavoro-1.png" alt="" /></div>
+        <div class="showcase-slide"><img src="./assets/lavoro-2.png" alt="" /></div>
+        <div class="showcase-slide"><img src="./assets/lavoro-3.png" alt="" /></div>
+        <div class="showcase-slide"><img src="./assets/lavoro-4.png" alt="" /></div>
+        <div class="showcase-slide"><img src="./assets/lavoro-5.png" alt="" /></div>
+        <div class="showcase-slide"><img src="./assets/lavoro-6.png" alt="" /></div>
 
-      <article class="showcase-slide">
-        <img src="https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=800&q=80" alt="Lavoro 2">
-        <div class="showcase-caption">Lavoro 02</div>
-      </article>
-
-      <article class="showcase-slide">
-        <img src="https://images.unsplash.com/photo-1581235720704-06d3acfcb36f?auto=format&fit=crop&w=800&q=80" alt="Lavoro 3">
-        <div class="showcase-caption">Lavoro 03</div>
-      </article>
+        <!-- Set 2 duplicato per scorrimento infinito fluido -->
+        <div class="showcase-slide"><img src="./assets/lavoro-1.png" alt="" /></div>
+        <div class="showcase-slide"><img src="./assets/lavoro-2.png" alt="" /></div>
+        <div class="showcase-slide"><img src="./assets/lavoro-3.png" alt="" /></div>
+        <div class="showcase-slide"><img src="./assets/lavoro-4.png" alt="" /></div>
+        <div class="showcase-slide"><img src="./assets/lavoro-5.png" alt="" /></div>
+        <div class="showcase-slide"><img src="./assets/lavoro-6.png" alt="" /></div>
+      </div>
     </div>
   </section>
 
