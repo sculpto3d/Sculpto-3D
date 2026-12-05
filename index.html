@@ -426,6 +426,32 @@
       font-weight: 500;
     }
 
+    .style-picker {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .style-chip {
+      background: #10141f;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .style-chip.active {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #090b10;
+    }
+
     .chat-box {
       background: #090b10;
       border: 1px solid var(--border-subtle);
@@ -828,7 +854,12 @@
 
         <div class="preview-box" id="previewBox">
           <img id="photoPreview" src="" alt="Anteprima foto" />
-          <span class="preview-label">Foto caricata! Ora scrivi in chat cosa vuoi creare o modificare.</span>
+          <span class="preview-label">Foto caricata! Scegli lo stile della statuetta:</span>
+          <div class="style-picker" id="draftStylePicker">
+            <button type="button" class="style-chip active" data-style="funko_pop">Funko Pop</button>
+            <button type="button" class="style-chip" data-style="caricatura_semirealistica">Caricatura semirealistica</button>
+            <button type="button" class="style-chip" data-style="funko_pet">Funko Pet</button>
+          </div>
         </div>
       </label>
 
@@ -1035,7 +1066,7 @@
     const notes = document.getElementById('extraNotes').value;
     const total = document.getElementById('totalPrice').textContent;
     const msg = `Ciao Sculpto3D! Vorrei richiedere una statuetta:\n- Modello: ${state.modelName}\n- Stile: ${state.styleName}\n- Confezione: ${state.boxName}\n- Spedizione: ${state.shipping}\n- Stima: ${total}\n- Note: ${notes || 'Nessuna'}`;
-    const whatsappUrl = `https://wa.me/393926504059?text=${encodeURIComponent(msg)}`;
+    const whatsappUrl = `https://wa.me/390000000000?text=${encodeURIComponent(msg)}`;
     window.open(whatsappUrl, '_blank');
   }
 
@@ -1050,7 +1081,18 @@
   const visualDraftToggle = document.getElementById("visualDraftToggle");
 
   let imageBase64 = null;
+  let selectedDraftStyle = "funko_pop";
   let chatHistory = [];
+
+  document.querySelectorAll("#draftStylePicker .style-chip").forEach((chip) => {
+    chip.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      document.querySelectorAll("#draftStylePicker .style-chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      selectedDraftStyle = chip.dataset.style;
+    });
+  });
 
   photoInput.addEventListener("change", (e) => {
     const file = e.target.files[0];
@@ -1154,6 +1196,7 @@
         body: JSON.stringify({
           messages: chatHistory,
           imageBase64,
+          style: selectedDraftStyle,
           generateVisualDraft: visualDraftToggle.checked,
         }),
       });
